@@ -60,7 +60,7 @@ def load_segments(db: Session, path: str | None = None, demo: bool = False) -> i
 
 def _origin(sid: str) -> str:
     return "news" if sid.startswith("MUR-NEWS") else "s2" if sid.startswith("MUR-S2") else \
-        "unet" if sid.startswith("MUR-UNET") else "human"
+        "s1" if sid.startswith("MUR-S1") else "unet" if sid.startswith("MUR-UNET") else "human"
 
 
 def load_inventory(db: Session, csv_path: str | None = None) -> int:
@@ -70,7 +70,7 @@ def load_inventory(db: Session, csv_path: str | None = None) -> int:
     if not p.exists():
         return 0
     polys: dict[str, dict] = {}
-    for fn in ("s2_candidates.geojson", "unet_candidates.geojson"):
+    for fn in ("s2_candidates.geojson", "s1_candidates.geojson", "unet_candidates.geojson"):
         gp = Path(settings.candidates_dir) / fn
         if gp.exists():
             for f in json.loads(gp.read_text(encoding="utf-8"))["features"]:

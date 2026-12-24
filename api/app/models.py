@@ -49,7 +49,7 @@ class Site(Base):
     trigger: Mapped[str] = mapped_column(String(20), default="unknown")   # rainfall / earthquake / human / unknown
     location_accuracy: Mapped[str] = mapped_column(String(160), default="")
     notes: Mapped[str] = mapped_column(Text, default="")
-    origin: Mapped[str] = mapped_column(String(20), default="human")      # news / s2 / unet / human
+    origin: Mapped[str] = mapped_column(String(20), default="human")      # news / s2 / s1 / unet / human
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
     reviews: Mapped[list["SiteReview"]] = relationship(back_populates="site", cascade="all, delete-orphan")

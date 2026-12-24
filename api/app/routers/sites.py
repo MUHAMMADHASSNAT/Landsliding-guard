@@ -103,7 +103,7 @@ def _geom(g: GeometryIn) -> tuple[str, float, float]:
 
 @router.get("")
 def list_sites(status: str | None = Query(None, pattern="^(Unverified|Verified|Rejected)$"),
-               origin: str | None = Query(None, pattern="^(news|s2|unet|human)$"),
+               origin: str | None = Query(None, pattern="^(news|s2|s1|unet|human)$"),
                db: Session = Depends(get_db), user: User = Depends(LABELLER)):
     q = db.query(Site)
     if status:

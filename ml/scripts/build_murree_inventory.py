@@ -76,6 +76,22 @@ REPORTS = [
          type="landslide (unspecified)", trigger="unknown", source="24 News HD",
          url="https://www.24newshd.tv/27-Jul-2024/passengers-jump-for-life-as-bus-caught-up-in-ajk-landslide",
          summary="A slide struck a passenger bus on the Kohala-Muzaffarabad road at Dolai; passengers escaped, road closed."),
+    # Added 2026-12-24 from articles read in full; only what they state explicitly.
+    dict(rid="N10", date="2024-04-30", date_accuracy="week (article 30 Apr 2024; after 'Monday's heavy rain')",
+         place="Barori, Rawalpindi-Murree-Kashmir Road", geocode=["Barori, Murree", "Barori"],
+         type="landslide (unspecified)", trigger="rainfall (reported rain)", source="UrduPoint / APP",
+         url="https://www.urdupoint.com/en/pakistan/barori-aliot-landslide-incident-joint-relie-1820466.html",
+         summary="Landslide at Barori after Monday's heavy rain; district administration relief work; road opened for minor traffic."),
+    dict(rid="N11", date="2025-08-18", date_accuracy="week (article 18-19 Aug 2025)",
+         place="Road to Sanj Morri, New Murree", geocode=["Sanj Morri, Murree", "Sanj Morri", "Sanj Mori"],
+         type="mudslide", trigger="rainfall (continuous heavy rain)", source="GTV News",
+         url="https://gtvnewshd.com/education/2025/08/18/murree-schools-closed-for-two-days-amid-heavy-rains-and-landslides/",
+         summary="The road to Sanj Morri (New Murree) was closed after mudslides and fallen trees during continuous heavy rain."),
+    dict(rid="N12", date="2025-08-18", date_accuracy="week (article 18-19 Aug 2025)",
+         place="Murree-Abbottabad highway, Galiyat (exact point not stated)", geocode=[],
+         type="landslide (multiple, unspecified)", trigger="rainfall (torrential rain)", source="GTV News",
+         url="https://gtvnewshd.com/education/2025/08/18/murree-schools-closed-for-two-days-amid-heavy-rains-and-landslides/",
+         summary="Landslides blocked the Murree-Abbottabad highway in Galiyat during torrential rain; no location given."),
 ]
 
 

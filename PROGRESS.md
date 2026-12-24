@@ -116,6 +116,16 @@ account (GPM barish), Telegram bot token (alerts). Sentinel-1 aur NDMA reports p
 
 ---
 
+## Sentinel-1 aur NDMA reports (2026-12-24)
+
+- **Sentinel-1 radar:** Planetary Computer se Sentinel-1 RTC (free, CC BY 4.0) liya. Har dated news report ke gird 4 km mein, report se pehle aur baad ke radar (VV) ka farq dekha. Radar badal se guzar jata hai, is liye monsoon ki dates bhi cover hoti hain.
+  - Nateeja: 5 reports check huin, 132 candidate polygons mile (`data/murree/s1_candidates.geojson`, log `results/s1_change_log.csv`).
+  - Imandari: radar ka farq mitti ki nami, barf, darakht aur construction se bhi aata hai. Zyada tar candidates shayad landslide **nahi** hain. Sab `Unverified`, `low` confidence, origin `s1` hain. Labelling page par sirf insaan inhein Verified/Rejected kar sakta hai.
+- **NDMA sitreps:** ndma.gov.pk ki 97 monsoon sitrep PDFs parhi gayin (`ml/scripts/fetch_ndma_sitreps.py`). 5 lines mein Murree ka naam hai; ek (24 July 2026) mein Upper Jhikagali par landsliding aur road block ka zikr hai, jo news report N07 (Jhika Gali, 22 July 2026) se milta hai.
+  - Sitreps mein sirf district aur date hoti hai, location nahi. Is liye in se koi map point nahi banaya; sirf dates ki tasdeeq ke liye `data/murree/ndma_sitrep_mentions.csv` mein rakha.
+- **News:** 3 nayi reports (N10–N12) shamil. Barori aur Sanj Morri ka OSM par sahi naam nahi mila, is liye un ka point nahi banaya.
+- Tests: 43 pytest + 6 vitest pass.
+
 ## Aakhri table: Feature | Working / Partial / Not done | Evidence
 
 | Feature | Status | Evidence |
@@ -143,4 +153,6 @@ account (GPM barish), Telegram bot token (alerts). Sentinel-1 aur NDMA reports p
 | Docs: README, DEPLOY, ARCHITECTURE/DB, MODEL_CARD, REPORT_OUTLINE, VIVA_DEMO | Working | `docs/`, root files |
 | Online deployment (Vercel + Neon) | Working | Live URL, Neon Postgres database (permanent), screenshots/curl checks |
 | Aaj ka safar, history dashboard, report confirm, offline PWA | Working | Local screenshots, `test_insights.py`, service worker cache check |
-| Tests | Working | 41 pytest + 6 vitest pass, `npm run build` theek |
+| Sentinel-1 radar change candidates (Unverified) | Working | `s1_candidates.geojson` (132), `results/s1_change_log.csv`, `test_s1_ndma.py` |
+| NDMA sitreps se dates ki tasdeeq | Working | `ndma_sitrep_mentions.csv` (97 PDFs, 5 Murree lines) |
+| Tests | Working | 43 pytest + 6 vitest pass, `npm run build` theek |

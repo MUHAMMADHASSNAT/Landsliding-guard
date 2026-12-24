@@ -17,8 +17,10 @@ All downloads were made on **2026-12-24** by the scripts in `ml/scripts/`. Every
 | NASA COOLR / Global Landslide Catalog | **No**: all endpoints returned 404, and the viewer is behind anti-bot protection | – | – | Would give dated points. User step (manual download) |
 | NSIDC HMA_LS_Cat V002 (High Mountain Asia landslide catalog) | **No**: needs a free NASA Earthdata login | – | – | User step |
 | Global earthquake-induced landslide DB (Zenodo 23468195, 904 MB) | No (size and slow network; the Kashmir part duplicates USGS GFDB) | – | – | – |
-| Murree news reports (read by hand, own-words summaries) | Yes (14 pages read, 3 blocked by HTTP 403) | 9 reports | 5 geocoded sites (settlement-level) | `data/murree/inventory.csv`, all **Unverified** |
+| Murree news reports (read by hand, own-words summaries) | Yes (pages that returned HTTP 403 were skipped) | 12 reports | 5 geocoded sites (settlement-level) | `data/murree/inventory.csv`, all **Unverified** |
 | Sentinel-2 NDVI change near dated reports | Yes (Planetary Computer STAC) | 5 report windows checked | 1 candidate polygon | `inventory.csv` as **Unverified** candidate |
+| Sentinel-1 RTC VV backscatter change near dated reports | Yes (Planetary Computer STAC, CC BY 4.0) | 5 report windows checked | 132 candidate polygons (noisy) | `inventory.csv` as **Unverified**, low-confidence candidates |
+| NDMA monsoon situation reports (cat 3, 2026 season) | Yes (97 of 97 PDFs read) | 5 lines naming Murree | – (district level, no locations) | Date evidence only (`ndma_sitrep_mentions.csv`); **never** map points |
 | Copernicus GLO-30 DEM | Yes | 6 tiles (N33–N34, E072–E074) | covers all | Elevation, slope, aspect, curvature, relief, TWI, streams |
 | ESA WorldCover 2021 v200 | Yes | 1 tile (N33E072, covers 33–36 N, 72–75 E) | covers all | Masks; land-cover sensitivity run only (leakage risk, see MODEL_CARD) |
 | SoilGrids 2.0 (clay, sand, 0–5 cm) | Yes (ISRIC WCS) | 2 rasters 442×502 (~250 m) | covers all | Model features |
@@ -67,13 +69,23 @@ Columns: link · licence · citation · download date · record count · coordin
 - https://opendata.com.pk (dataset b6f38165-…) · 1,212 rows of class codes 1–5 · no coordinates · no licence stated → **rejected** (rule: no clear licence or source).
 
 ### Murree news reports → `data/murree/news_reports.csv`, `inventory.csv`
-- 9 reports from Pakistani news pages (URLs in the CSV). Summaries are in our own words; nothing was copied.
+- 12 reports from Pakistani news pages (URLs in the CSV; N10–N12 added in Dec 2026: Barori 2024-04-30, Sanj Morri road 2025-08-18, Murree–Abbottabad highway). Barori and Sanj Morri did not geocode to a matching OSM settlement, so they have no point. Summaries are in our own words; nothing was copied.
 - Places geocoded with Nominatim (OSM, ODbL) **only** when OSM returned a settlement whose name matches. The point is the settlement centre, so `location_accuracy` says "settlement centroid (~1–3 km)". Reports with no matching settlement (Barian, Dolai, Murree Expressway) have no point.
 - All rows: `status = Unverified`, `confidence = low`. Scripts are blocked from writing anything else (`lsg/inventory.py`).
 
 ### Sentinel-2 change candidates → `data/murree/s2_candidates.geojson`
 - Copernicus Sentinel-2 L2A via Microsoft Planetary Computer STAC (free, no key). Method in `ml/scripts/s2_change_candidates.py`.
 - Result: 1 candidate (near report N04, Aliot, 2024-04-30). The Jhika Gali 2026-07-22 window was skipped because fewer than 3 clear scenes were available after the date. Log: `results/s2_change_log.csv`.
+
+### Sentinel-1 change candidates → `data/murree/s1_candidates.geojson`
+- Sentinel-1 RTC (gamma0, 10 m) via Microsoft Planetary Computer STAC (free, no key; licence CC BY 4.0, contains modified Copernicus Sentinel data). Radar sees through cloud, so it covers monsoon dates where Sentinel-2 had no clear scenes. Method in `ml/scripts/s1_change_candidates.py`.
+- For each geocoded dated report: a 4 km window, one relative orbit, median VV of scenes 60–3 days before vs 3–36 days after (at least 2 each). Pixels flagged when |ΔVV| ≥ 3 dB, slope ≥ 15°, not built-up/water (WorldCover), VV > −22 dB (no radar shadow), clusters ≥ 10 pixels after a 3×3 median filter.
+- Result: 132 candidates (N01 57, N03 10, N04 31, N07 17, N08 17). Log: `results/s1_change_log.csv`. Radar change is also caused by soil moisture, snow, vegetation, construction and viewing geometry, so most of these are probably **not** landslides. They are labelling leads only: `Unverified`, `low` confidence, origin `s1`.
+
+### NDMA situation reports → `data/murree/ndma_sitrep_mentions.csv`
+- Public monsoon sitreps from ndma.gov.pk (listing `sitreps?cat_id=3`). `ml/scripts/fetch_ndma_sitreps.py` downloads the PDFs to `data/raw/ndma/` (git-ignored, not redistributed), extracts text with pypdf and keeps only lines naming Murree or Kotli Sattian, plus the report date and URL. `ndma_sitrep_index.csv` lists every PDF read.
+- Result: 97 PDFs read, 5 lines name Murree. One line (sitrep of 2026-07-24) mentions landsliding and road blockages at Upper Jhikagali, which agrees with news report N07 (Jhika Gali, 2026-07-22). PDF table extraction can merge neighbouring cells, so the raw line also contains text from a Sialkot row.
+- Sitreps give district-level counts and dates, never coordinates. They are **not** turned into map points or inventory rows; they only support the dates of news reports.
 
 ### Copernicus GLO-30 DEM
 - https://copernicus-dem-30m.s3.amazonaws.com (6 COG tiles) · Licence: Copernicus DEM GLO-30 licence (free of charge, attribution required; use the attribution text from the licence document on the Copernicus DEM pages when publishing maps).
