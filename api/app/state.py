@@ -72,7 +72,7 @@ def reasons_for(seg: dict, cell) -> list[dict]:
     return out
 
 
-def dynamic(db: Session, lite: bool = False, include_demo: bool = False) -> dict:
+def dynamic(db: Session, lite: bool = False, include_demo: bool = False, bbox: tuple | None = None) -> dict:
     rule = risk.load_rule()
     nver = verified_count(db)
     validated = nver >= settings.verified_sites_needed and model_status().get("validated_on_murree", False)
@@ -84,6 +84,8 @@ def dynamic(db: Session, lite: bool = False, include_demo: bool = False) -> dict
         if s["demo"] != include_demo:
             continue
         if lite and s["highway"] not in MAIN_ROADS:
+            continue
+        if bbox and not (bbox[0] <= s["lon"] <= bbox[2] and bbox[1] <= s["lat"] <= bbox[3]):
             continue
         cell = risk.rain.at(s["lat"], s["lon"])
         d = risk.combine(s["s"], cell.total if cell else None, cell.hourly_max if cell else None, rule)
@@ -104,7 +106,13 @@ def dynamic(db: Session, lite: bool = False, include_demo: bool = False) -> dict
                      "model": model_status(), "demo": include_demo}}
 
 
+_edge_cache: dict = {}
+
+
 def edge_levels(db: Session) -> tuple[dict, set]:
+    key = (cache.version, risk.rain.fetched_at)
+    if key in _edge_cache:
+        return _edge_cache[key]
     rule = risk.load_rule()
     lv: dict = {}
     closed_edges = set()
@@ -119,4 +127,6 @@ def edge_levels(db: Session) -> tuple[dict, set]:
         lv[k] = max(lv.get(k, 0), d["level_index"])
         if s["id"] in closed:
             closed_edges.add(k)
+    _edge_cache.clear()
+    _edge_cache[key] = (lv, closed_edges)
     return lv, closed_edges

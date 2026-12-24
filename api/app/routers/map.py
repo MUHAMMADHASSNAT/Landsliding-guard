@@ -1,7 +1,9 @@
 """Public map endpoints: risk segments, route comparison, status."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+import json
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
 
 from .. import risk, state
@@ -24,12 +26,30 @@ def status(db: Session = Depends(get_db)):
             "disclaimer": "Student research tool, not an official warning. Follow PDMA, NHA and local authorities."}
 
 
-@router.get("/segments", dependencies=[Depends(limiter("segments", 60, 60))])
-def segments(lite: bool = False, demo: bool = False, db: Session = Depends(get_db)):
+_cache: dict = {}
+
+
+@router.get("/segments", dependencies=[Depends(limiter("segments", 120, 60))])
+def segments(lite: bool = False, demo: bool = False,
+             bbox: str | None = Query(None, pattern=r"^-?\d+(\.\d+)?(,-?\d+(\.\d+)?){3}$"),
+             db: Session = Depends(get_db)):
+    """Road segments with dynamic level. lite=true: main roads, minimal fields (low bandwidth).
+    bbox=minLon,minLat,maxLon,maxLat limits the result to the visible map area."""
     if demo and not settings.demo_mode:
         raise HTTPException(404, "demo data not enabled")
     risk.rain.refresh()
-    return state.dynamic(db, lite=lite, include_demo=demo)
+    box = tuple(float(x) for x in bbox.split(",")) if bbox else None
+    if box and ((box[2] - box[0]) * (box[3] - box[1]) > 0.06):
+        raise HTTPException(422, "bbox too large: zoom in, or use lite=true for the whole area")
+    key = (lite, demo, box, state.cache.version, risk.rain.fetched_at, state.verified_count(db))
+    hit = _cache.get(key)
+    if hit is None:
+        fc = state.dynamic(db, lite=lite, include_demo=demo, bbox=box)
+        hit = json.dumps(fc, separators=(",", ":"), ensure_ascii=False).encode()
+        if len(_cache) > 64:
+            _cache.clear()
+        _cache[key] = hit
+    return Response(hit, media_type="application/json", headers={"Cache-Control": "public, max-age=300"})
 
 
 @router.get("/rule")

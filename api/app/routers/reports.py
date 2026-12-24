@@ -101,3 +101,20 @@ def unsubscribe(body: SubIn, db: Session = Depends(get_db)):
                                       Subscription.target == body.target).delete()
     db.commit()
     return {"ok": True, "removed": n}
+
+
+@router.get("/alerts/public")
+def public_alerts(db: Session = Depends(get_db)):
+    """Alerts an admin has SENT (drafts are never public)."""
+    from ..models import Alert
+
+    rows = db.query(Alert).filter(Alert.status == "sent").order_by(Alert.id.desc()).limit(20)
+    return [{"id": a.id, "level": a.level, "title_en": a.title_en, "title_ur": a.title_ur, "body_en": a.body_en,
+             "body_ur": a.body_ur, "created_at": a.created_at.isoformat()} for a in rows]
+
+
+@router.get("/push/key")
+def push_key():
+    from ..settings import settings
+
+    return {"public_key": settings.vapid_public_key or None}

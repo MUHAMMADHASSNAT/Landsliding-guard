@@ -114,3 +114,13 @@ def test_role_change_by_admin(client):
     assert client.post(f"/api/admin/users/{uid}/role", json={"role": "labeller"}, headers=a).status_code == 200
     me = next(u for u in users if u["email"] == "admin@example.org")
     assert client.post(f"/api/admin/users/{me['id']}/role", json={"role": "citizen"}, headers=a).status_code == 409
+
+
+def test_public_alerts_only_sent_and_push_key(client):
+    a = admin_headers(client)
+    d = client.post("/api/admin/alerts", json={"level": "red", "title_en": "Draft only", "body_en": "not sent"},
+                    headers=a).json()
+    titles = [x["title_en"] for x in client.get("/api/alerts/public").json()]
+    assert "Draft only" not in titles and "Test alert" in titles
+    assert client.get("/api/push/key").json() == {"public_key": None}
+    assert d["status"] == "draft"

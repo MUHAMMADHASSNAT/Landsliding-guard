@@ -11,6 +11,7 @@ import threading
 from pathlib import Path
 
 import networkx as nx
+import numpy as np
 
 PENALTY = {0: 0.0, 1: 0.5, 2: 2.0, 3: 6.0}
 LEVELS = ["green", "yellow", "orange", "red"]
@@ -31,20 +32,19 @@ class Router:
         G = ox.load_graphml(graphml)
         G = ox.add_edge_speeds(G)
         G = ox.add_edge_travel_times(G)
-        self.G = G
+        self.load_graph(G)
         self.error = None
 
     def load_graph(self, G: nx.MultiDiGraph) -> None:
-        """For tests: a ready graph with x/y node attrs and length/travel_time on edges."""
+        """Set the graph (tests pass a ready graph with x/y node attrs and length/travel_time)."""
         self.G = G
+        self._ids = list(G.nodes)
+        self._xy = np.array([(G.nodes[n]["x"], G.nodes[n]["y"]) for n in self._ids])
 
     def nearest(self, lat: float, lon: float):
-        best, bd = None, 1e18
-        for n, d in self.G.nodes(data=True):
-            dd = (d["y"] - lat) ** 2 + ((d["x"] - lon) * 0.83) ** 2   # cos(33.9 deg) ~ 0.83
-            if dd < bd:
-                best, bd = n, dd
-        return best, (bd ** 0.5) * 111_000
+        d2 = (self._xy[:, 1] - lat) ** 2 + ((self._xy[:, 0] - lon) * 0.83) ** 2   # cos(33.9 deg) ~ 0.83
+        i = int(np.argmin(d2))
+        return self._ids[i], float(d2[i] ** 0.5) * 111_000
 
     def route(self, a: tuple[float, float], b: tuple[float, float], edge_level: dict, closed: set) -> dict:
         """edge_level: {frozenset({u, v}): level_index}; closed: {frozenset({u, v})}."""
