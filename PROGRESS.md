@@ -80,6 +80,22 @@ Aakhri update: 2026-12-24. Project ab **C:\Users\Hasnat\Projects\landslideguard-
 **Fail hua:** Docker stack end-to-end test nahi hua.
 **Aap ko kya karna hai:** Docker Desktop install karein (https://www.docker.com/products/docker-desktop/), phir `docker compose up --build`. Agar error aaye to mujhe batayein.
 
+## GitHub push aur Vercel deploy (2026-12-24)
+
+- Code GitHub par push ho gaya: https://github.com/MUHAMMADHASSNAT/Landsliding-guard
+- Web app live hai: **https://landslideguard-murree.vercel.app**, aur API: https://landslideguard-api.vercel.app
+- Browser mein check kiya: risk map, route (Murree→Kohala: fastest 41.01 km, lower-risk 30.8 km), admin login, `/api/status`.
+- Serverless ke liye tabdeeliyan: road graph ki compact file (osmnx ke baghair, 24 s ki jagah 2 s), segments ka snapshot,
+  photos database mein, closures har request par database se. 5 naye tests (`tests/test_deploy.py`).
+- **Database abhi temporary hai.** Neon (free Postgres) ke liye Marketplace terms account ke maalik ko khud accept karni hain.
+  Is liye abhi API `/tmp` mein SQLite istemal karti hai: accounts, reports aur admin tabdeeliyan restart par mit jaati hain.
+  Site par laal banner yahi batata hai.
+
+**Aap ko kya karna hai:** yeh link kholein aur Neon ki terms accept karein:
+https://vercel.com/muhammad-hasnats-projects-c1c075d8/~/integrations/accept-terms/neon?source=cli
+Phir mujhe batayein; baqi steps (database banana, segments daalna, redeploy) main kar dunga (docs/DEPLOY.md mein bhi likhe hain).
+Admin ka password `.env.deploy` file mein hai (git mein nahi).
+
 ---
 
 ## Aakhri table: Feature | Working / Partial / Not done | Evidence
@@ -107,4 +123,5 @@ Aakhri update: 2026-12-24. Project ab **C:\Users\Hasnat\Projects\landslideguard-
 | PostgreSQL/PostGIS + Docker Compose | Partial | Files likhi hain; Docker PC par nahi tha, is liye chalaya nahi |
 | One-command start (Windows) | Partial | `start.bat` likha; andar wali commands test huin, .bat poora nahi chalaya |
 | Docs: README, DEPLOY, ARCHITECTURE/DB, MODEL_CARD, REPORT_OUTLINE, VIVA_DEMO | Working | `docs/`, root files |
-| Tests | Working | 31 pytest + 6 vitest pass, `npm run build` theek |
+| Online deployment (Vercel) | Partial | Live URL kaam karta hai (screenshots); database temporary jab tak Neon terms accept na hon |
+| Tests | Working | 36 pytest + 6 vitest pass, `npm run build` theek |

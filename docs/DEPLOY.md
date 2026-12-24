@@ -48,6 +48,51 @@ The cheapest robust option is **one small Linux VM running `docker compose`** wi
 - **Security checklist:** strong secrets; ports 5432/8020 closed; HTTPS only; OS updates
   (`unattended-upgrades`); keep the disclaimer banner visible; rotate the admin password after the viva.
 
-## Vercel / free PaaS?
-The Next.js frontend can run on any Node host, but the API needs the road graph in memory (measured: ~750 MB private memory) and a
-PostGIS database. Free PaaS tiers usually sleep or have too little RAM. A single VM is simpler and fits the budget.
+## Vercel (free Hobby plan): live now
+
+Live: **https://landslideguard-murree.vercel.app** (web) and **https://landslideguard-api.vercel.app** (API).
+Deployed on 2026-12-24 from this repository with the Vercel CLI, as two projects:
+
+| Project | Root | What |
+|---|---|---|
+| `landslideguard-murree` | `web/` | Next.js. `API_URL` (production env, read at **build** time) points `/api/*` at the API project. |
+| `landslideguard-api` | repo root | FastAPI as one Python function. `pyproject.toml` (`[tool.vercel] entrypoint`), `vercel.json`, `.vercelignore`. |
+
+What makes the API fit a serverless function (2 GB RAM, 300 s, 4.5 MB request body):
+- **No osmnx/geopandas at runtime.** `scripts/export_route_graph.py` writes the OSM drive graph with
+  osmnx speeds/times to `data/deploy/route_graph.json.gz` (3.6 MB). It loads in about 2 s instead of 24 s and gives
+  identical routes (checked on two Murree routes).
+- **Segment snapshot.** `scripts/build_deploy_data.py` writes `data/deploy/segments_cache.json.gz` (6.1 MB).
+  The API uses it only if its fingerprint (count, id range, summed susceptibility) matches the database;
+  otherwise it reads the database (about 12 s for 54,639 segments).
+- **Closures are read from the database on every map/route request**, so separate instances agree.
+- **Photos are stored in the database** (`photos` table), not on disk. `LSG_MAX_UPLOAD_MB=4`.
+- The rate limiter is in memory, **per instance**: on serverless it is weaker than on one VM.
+
+### Database: TEMPORARY until Neon is connected
+With no `DATABASE_URL`, the API copies `data/deploy/seed.sqlite` (road segments only, no users or test data)
+to `/tmp`. **Accounts, reports and admin changes are lost when an instance stops, and different instances
+do not share them.** The site shows a red banner saying this (`/api/status` → `temporary_database: true`).
+
+To make it permanent (free Neon Postgres, which supports PostGIS):
+1. Accept the Neon Marketplace terms (this needs the account owner, in the browser):
+   https://vercel.com/muhammad-hasnats-projects-c1c075d8/~/integrations/accept-terms/neon?source=cli
+2. From the repo root: `vercel install neon --name landslideguard-db --meta region=iad1 --no-claim`.
+   This adds `DATABASE_URL` to the `landslideguard-api` project. The API normalises `postgres://` URLs itself.
+3. Seed the segments once from your PC: `vercel env pull .env.neon --environment production`, then
+   `.venv\Scripts\python scripts\build_deploy_data.py --database-url "<DATABASE_URL from .env.neon>"`.
+   This also rewrites the snapshot so it matches Neon.
+4. Redeploy the API: `vercel deploy --prod` (repo root). The red banner disappears.
+
+### Environment variables (API project, production)
+`LSG_SECRET_KEY` (random, 48 bytes), `LSG_ADMIN_EMAIL`, `LSG_ADMIN_PASSWORD` (random; kept only in the
+local, git-ignored `.env.deploy`), `LSG_MAX_UPLOAD_MB=4`, `LSG_AUTO_SEED_SEGMENTS=false`. On Vercel the API
+refuses to start with the development secret.
+
+### Redeploying after changes
+```bat
+.venv\Scripts\python scripts\export_route_graph.py     & rem only if the OSM graph changed
+.venv\Scripts\python scripts\build_deploy_data.py      & rem only if road_segments.geojson changed
+vercel deploy --prod                                      & rem API, from the repo root
+cd web && vercel deploy --prod                            & rem web
+```

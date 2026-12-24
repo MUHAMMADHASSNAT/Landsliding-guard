@@ -76,7 +76,7 @@ def close_road(body: ClosureIn, request: Request, db: Session = Depends(get_db),
         db.add(RoadClosure(segment_id=sid, reason=body.reason, source=body.source, created_by=user.id))
     audit(db, user, "road_close", ",".join(body.segment_ids)[:120], detail={"reason": body.reason}, request=request)
     db.commit()
-    state.cache.reload(db)
+    state.cache.refresh_closures(db)
     return {"ok": True, "closed": len(body.segment_ids)}
 
 
@@ -88,7 +88,7 @@ def reopen(cid: int, request: Request, db: Session = Depends(get_db), user: User
     c.active = False
     audit(db, user, "road_reopen", c.segment_id, request=request)
     db.commit()
-    state.cache.reload(db)
+    state.cache.refresh_closures(db)
     return {"ok": True}
 
 
@@ -194,7 +194,7 @@ def audit_log(limit: int = 200, db: Session = Depends(get_db), user: User = Depe
 def reload_data(request: Request, db: Session = Depends(get_db), user: User = Depends(ADMIN)):
     n_seg = load_segments(db)
     n_site = load_inventory(db)
-    state.cache.reload(db)
+    state.cache.reload(db, use_snapshot=False)
     risk.rain.refresh(force=True)
     audit(db, user, "data_reload", detail={"segments": n_seg, "new_sites": n_site}, request=request)
     db.commit()

@@ -23,17 +23,44 @@ class Router:
         self.lock = threading.Lock()
         self.error: str | None = None
 
-    def load(self, graphml: str) -> None:
-        import osmnx as ox
-
-        if not Path(graphml).exists():
-            self.error = f"road graph not found: {graphml}"
+    def load(self, path: str) -> None:
+        """Load a compact .json.gz graph (scripts/export_route_graph.py) or, if osmnx is
+        installed, the raw OSM .graphml."""
+        if not Path(path).exists():
+            self.error = f"road graph not found: {path}"
             return
-        G = ox.load_graphml(graphml)
-        G = ox.add_edge_speeds(G)
-        G = ox.add_edge_travel_times(G)
+        if path.endswith(".json.gz"):
+            G = self._load_compact(path)
+        else:
+            import osmnx as ox
+
+            G = ox.load_graphml(path)
+            G = ox.add_edge_speeds(G)
+            G = ox.add_edge_travel_times(G)
         self.load_graph(G)
         self.error = None
+
+    @staticmethod
+    def _load_compact(path: str) -> nx.MultiDiGraph:
+        import gzip
+        import json
+
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            doc = json.load(f)
+        if doc.get("format") != "lsg-route-graph/1":
+            raise ValueError(f"unknown graph format in {path}")
+        G = nx.MultiDiGraph()
+        ids = []
+        for nid, x, y in doc["nodes"]:
+            n = int(nid) if nid.lstrip("-").isdigit() else nid    # osmnx node ids are ints
+            ids.append(n)
+            G.add_node(n, x=x, y=y)
+        for u, v, length, tt, coords in doc["edges"]:
+            attrs = {"length": length, "travel_time": tt}
+            if coords:
+                attrs["geometry"] = coords        # plain [[x, y], ...]; _summary accepts both
+            G.add_edge(ids[u], ids[v], **attrs)
+        return G
 
     def load_graph(self, G: nx.MultiDiGraph) -> None:
         """Set the graph (tests pass a ready graph with x/y node attrs and length/travel_time)."""
@@ -96,7 +123,10 @@ class Router:
             worst = max(worst, lvl)
             km[LEVELS[lvl]] += L / 1000
             g = data.get("geometry")
-            pts = list(g.coords) if g is not None else [(self.G.nodes[u]["x"], self.G.nodes[u]["y"]),
+            if g is not None:
+                pts = list(g.coords) if hasattr(g, "coords") else [tuple(p) for p in g]
+            else:
+                pts = [(self.G.nodes[u]["x"], self.G.nodes[u]["y"]),
                                                           (self.G.nodes[v]["x"], self.G.nodes[v]["y"])]
             if coords and pts and tuple(coords[-1]) != tuple(pts[0]):
                 pts = pts[::-1] if tuple(pts[-1]) == tuple(coords[-1]) else pts

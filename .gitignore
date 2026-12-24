@@ -27,3 +27,7 @@ dist/
 data/murree/unet_candidates_preview.geojson
 results/susceptibility_samples*.csv
 web/tsconfig.tsbuildinfo
+
+.vercel
+.env*
+!.env.example

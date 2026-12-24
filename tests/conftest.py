@@ -24,6 +24,7 @@ os.environ.update({
     "LSG_OFFLINE_RAIN": "true",
     "LSG_UPLOAD_DIR": str(TMP / "uploads"),
     "LSG_SEGMENTS_PATH": str(TMP / "segments.geojson"),
+    "LSG_SEGMENTS_CACHE_PATH": str(TMP / "segments_cache.json.gz"),
     "LSG_INVENTORY_CSV": str(TMP / "inventory.csv"),
     "LSG_CANDIDATES_DIR": str(TMP),
     "LSG_MODEL_STATUS_PATH": str(TMP / "model_status.json"),

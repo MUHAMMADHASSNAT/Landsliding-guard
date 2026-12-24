@@ -1,0 +1,28 @@
+# Used by Vercel to build the API as one Python (FastAPI) function. Local setup keeps using
+# setup.bat (api/requirements.txt + requirements-ml.txt). Keep the versions below in step with
+# api/requirements.txt; osmnx/geopandas are left out on purpose: the deployed API reads the
+# compact graph data/deploy/route_graph.json.gz (scripts/export_route_graph.py) instead.
+[project]
+name = "landslideguard-murree-api"
+version = "0.1.0"
+description = "LandslideGuard Murree API (student research tool, not an official warning system)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.168.4",
+    "SQLAlchemy==2.1.10",
+    "psycopg2-binary==2.9.13",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "email-validator==2.4.0",
+    "PyJWT==2.15.1",
+    "bcrypt==5.1.0",
+    "pillow==13.0.0",
+    "python-multipart==0.0.37",
+    "httpx==0.29.0",
+    "networkx==3.7",
+    "numpy==2.5.5",
+    "shapely==2.2.0",
+]
+
+[tool.vercel]
+entrypoint = "api.app.main:app"

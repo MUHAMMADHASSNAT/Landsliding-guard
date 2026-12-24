@@ -23,6 +23,7 @@ def status(db: Session = Depends(get_db)):
             "verified_sites": state.verified_count(db), "verified_needed": settings.verified_sites_needed,
             "router": road_router.error or ("ok" if road_router.G is not None else "not loaded"),
             "alert_channels": channel_status(), "demo_mode": settings.demo_mode,
+            "temporary_database": settings.ephemeral_db,
             "disclaimer": "Student research tool, not an official warning. Follow PDMA, NHA and local authorities."}
 
 
@@ -41,7 +42,9 @@ def segments(lite: bool = False, demo: bool = False,
     box = tuple(float(x) for x in bbox.split(",")) if bbox else None
     if box and ((box[2] - box[0]) * (box[3] - box[1]) > 0.06):
         raise HTTPException(422, "bbox too large: zoom in, or use lite=true for the whole area")
-    key = (lite, demo, box, state.cache.version, risk.rain.fetched_at, state.verified_count(db))
+    state.cache.refresh_closures(db)           # closures can change on another API instance
+    key = (lite, demo, box, state.cache.version, frozenset(state.cache.closed), risk.rain.fetched_at,
+           state.verified_count(db))
     hit = _cache.get(key)
     if hit is None:
         fc = state.dynamic(db, lite=lite, include_demo=demo, bbox=box)
@@ -49,7 +52,7 @@ def segments(lite: bool = False, demo: bool = False,
         if len(_cache) > 64:
             _cache.clear()
         _cache[key] = hit
-    return Response(hit, media_type="application/json", headers={"Cache-Control": "public, max-age=300"})
+    return Response(hit, media_type="application/json", headers={"Cache-Control": "public, max-age=60"})
 
 
 @router.get("/rule")

@@ -7,6 +7,9 @@ with a lower-risk route.
 > **Student research tool, not an official warning.** Follow PDMA, NHA and local authorities.
 > No route is ever "safe". The model is **experimental and not validated for Murree**.
 
+**Live demo:** https://landslideguard-murree.vercel.app (free Vercel hosting; the database there is still
+temporary, see [docs/DEPLOY.md](docs/DEPLOY.md)).
+
 Everything uses free, public data and free software. Where data is missing, the app says so. See [DATA.md](DATA.md).
 
 ## What is inside

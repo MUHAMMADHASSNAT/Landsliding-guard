@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clearSession } from "@/lib/api";
@@ -18,11 +19,23 @@ const LINKS: { href: string; key: Key; roles?: string[] }[] = [
 export default function Shell({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang, lowBw, setLowBw, user } = usePrefs();
   const path = usePathname();
+  const [tempDb, setTempDb] = useState(false);
+  useEffect(() => {
+    fetch("/api/status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => setTempDb(Boolean(s?.temporary_database)))
+      .catch(() => {});
+  }, []);
   return (
     <div className="flex min-h-screen flex-col">
       <div role="note" className="bg-amber-100 px-3 py-1 text-center text-xs text-amber-900 border-b border-amber-300">
         {t("disclaimer")}
       </div>
+      {tempDb && (
+        <div role="alert" className="border-b border-red-300 bg-red-100 px-3 py-1 text-center text-xs font-semibold text-red-900">
+          {t("temp_db")}
+        </div>
+      )}
       <header className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-3 py-2">
         <Link href="/" className="me-2 font-semibold">
           {t("app")}

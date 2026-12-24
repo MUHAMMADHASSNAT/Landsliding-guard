@@ -7,6 +7,8 @@ const en = {
   disclaimer:
     "Student research tool — NOT an official warning. Always follow PDMA Punjab, NHA, traffic police and local authorities.",
   experimental: "Experimental, not validated for Murree",
+  temp_db:
+    "Temporary database on this deployment: accounts, reports and admin changes are NOT kept and disappear when the server restarts.",
   nav_map: "Risk map",
   nav_route: "Route",
   nav_report: "Report",
@@ -132,6 +134,7 @@ const ur: Record<Key, string> = {
   disclaimer:
     "یہ طلبہ کا تحقیقی ٹول ہے — سرکاری وارننگ نہیں۔ ہمیشہ پی ڈی ایم اے پنجاب، این ایچ اے، ٹریفک پولیس اور مقامی انتظامیہ کی ہدایات پر عمل کریں۔",
   experimental: "تجرباتی — مری کے لیے ابھی تصدیق شدہ نہیں",
+  temp_db: "اس تعیناتی پر عارضی ڈیٹا بیس ہے: اکاؤنٹ، رپورٹیں اور ایڈمن تبدیلیاں محفوظ نہیں رہتیں اور سرور دوبارہ شروع ہونے پر ختم ہو جاتی ہیں۔",
   nav_map: "خطرے کا نقشہ",
   nav_route: "راستہ",
   nav_report: "اطلاع دیں",

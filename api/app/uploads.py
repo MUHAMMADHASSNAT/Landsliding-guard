@@ -4,7 +4,8 @@
 * must decode as a real JPEG / PNG / WebP image (Pillow), max 40 megapixels
 * re-encoded to a fresh JPEG: drops EXIF (incl. GPS of the reporter's phone),
   embedded scripts and any trailing payload
-* stored under a random name outside the web root; served through the API only
+* stored in the database (photos table) under a random name; served through the API only
+  (photos saved on disk by older versions under settings.upload_dir are still served)
 """
 from __future__ import annotations
 
@@ -14,14 +15,17 @@ from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
 from PIL import Image
+from sqlalchemy.orm import Session
 
+from .models import Photo
 from .settings import settings
 
 ALLOWED = {"JPEG", "PNG", "WEBP"}
 Image.MAX_IMAGE_PIXELS = 40_000_000
 
 
-async def save_photo(file: UploadFile) -> str:
+async def save_photo(file: UploadFile, db: Session) -> str:
+    """Validate, re-encode and add the photo to the session (committed by the caller)."""
     limit = settings.max_upload_mb * 1024 * 1024
     buf = io.BytesIO()
     while chunk := await file.read(1 << 16):
@@ -46,16 +50,17 @@ async def save_photo(file: UploadFile) -> str:
     except Exception:  # noqa: BLE001
         raise HTTPException(415, "file is not a valid image")
     name = secrets.token_hex(16) + ".jpg"
-    d = Path(settings.upload_dir)
-    d.mkdir(parents=True, exist_ok=True)
-    (d / name).write_bytes(out.getvalue())
+    db.add(Photo(name=name, data=out.getvalue()))
     return name
 
 
-def photo_path(name: str) -> Path:
+def photo_bytes(name: str, db: Session) -> bytes:
     if not name or len(name) != 36 or not name.endswith(".jpg") or not all(c in "0123456789abcdef" for c in name[:32]):
         raise HTTPException(404, "not found")
-    p = Path(settings.upload_dir) / name
-    if not p.exists():
-        raise HTTPException(404, "not found")
-    return p
+    row = db.get(Photo, name)
+    if row is not None:
+        return row.data
+    p = Path(settings.upload_dir) / name           # older versions stored photos on disk
+    if p.exists():
+        return p.read_bytes()
+    raise HTTPException(404, "not found")

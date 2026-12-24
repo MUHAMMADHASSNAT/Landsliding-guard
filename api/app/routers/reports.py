@@ -6,14 +6,14 @@ import re
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import Report, Subscription, User
 from ..security import audit, current_user_optional, limiter
-from ..uploads import photo_path, save_photo
+from ..uploads import photo_bytes, save_photo
 
 router = APIRouter(prefix="/api", tags=["citizen"])
 
@@ -31,7 +31,7 @@ async def create_report(request: Request, lat: float = Form(..., ge=33.6, le=34.
                         photo: UploadFile | None = File(None), db: Session = Depends(get_db),
                         user: User | None = Depends(current_user_optional)):
     desc = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", description).strip()
-    name = await save_photo(photo) if photo is not None and photo.filename else None
+    name = await save_photo(photo, db) if photo is not None and photo.filename else None
     r = Report(user_id=user.id if user else None, lat=lat, lon=lon, description=desc, photo=name)
     db.add(r)
     db.flush()
@@ -55,7 +55,7 @@ def photo(name: str, db: Session = Depends(get_db), user: User | None = Depends(
         raise HTTPException(404, "not found")
     if r.status != "verified" and not (user and user.role == "admin"):
         raise HTTPException(404, "not found")
-    return FileResponse(photo_path(name), media_type="image/jpeg",
+    return Response(photo_bytes(name, db), media_type="image/jpeg",
                         headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600"})
 
 

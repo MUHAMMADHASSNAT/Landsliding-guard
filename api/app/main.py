@@ -5,6 +5,7 @@ Run (Windows, from the project folder):
 """
 from __future__ import annotations
 
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -23,7 +24,8 @@ from .settings import settings
 
 
 def init_data(load_graph: bool = True) -> None:
-    if settings.secret_key == "dev-only-change-me" and not settings.database_url.startswith("sqlite"):
+    public = not settings.database_url.startswith("sqlite") or os.environ.get("VERCEL")
+    if settings.secret_key == "dev-only-change-me" and public:
         raise RuntimeError("LSG_SECRET_KEY is still the development default: set a long random value in .env")
     Base.metadata.create_all(engine)
     if engine.dialect.name == "postgresql":
@@ -35,12 +37,13 @@ def init_data(load_graph: bool = True) -> None:
             db.add(User(email=settings.admin_email.lower(), name="Admin", role="admin",
                         password_hash=hash_password(settings.admin_password)))
             db.commit()
-        if db.query(RoadSegment).filter(RoadSegment.is_demo.is_(False)).count() == 0:
-            load_segments(db)
+        fresh = False
+        if settings.auto_seed_segments and db.query(RoadSegment).filter(RoadSegment.is_demo.is_(False)).count() == 0:
+            fresh = load_segments(db) > 0
         load_inventory(db)
         if settings.demo_mode:
             load_demo(db)
-        state.cache.reload(db)
+        state.cache.reload(db, use_snapshot=not fresh)
     if load_graph:
         try:
             road_router.load(settings.graph_path)
