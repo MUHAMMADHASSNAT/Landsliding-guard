@@ -1,0 +1,28 @@
+{
+  "_about": "Dynamic risk RULE (not a trained forecast). Every number here is a configurable starting value chosen by the team, NOT calibrated on Murree landslides, because no dated, verified Murree inventory large enough for calibration exists yet. See docs/risk_rule.md.",
+  "version": "rule-v1",
+  "susceptibility_classes": {
+    "_about": "Static class from the 0-1 susceptibility of a road segment: index 0 green, 1 yellow, 2 orange, 3 red.",
+    "yellow_from": 0.25,
+    "orange_from": 0.50,
+    "red_from": 0.75
+  },
+  "rain": {
+    "_about": "Rain at the nearest 0.05-degree grid cell, from Open-Meteo: past 72 h total plus next 24 h forecast, and the largest single hour in that window.",
+    "past_hours": 72,
+    "forecast_hours": 24,
+    "bump1_total_mm": 50,
+    "bump2_total_mm": 100,
+    "bump1_hourly_max_mm": 10,
+    "bump2_hourly_max_mm": 20
+  },
+  "combine": {
+    "_about": "level = static_class + rain_bump (0, 1 or 2), capped at 3 (red). Segments whose static class is green get at most +1 (to yellow): gentle ground is not raised to orange/red by rain alone.",
+    "max_bump_for_green": 1
+  },
+  "auto_alert": {
+    "_about": "An automatic alert is PROPOSED (an admin must approve before it is sent) when at least min_km of road reach this level.",
+    "level": 3,
+    "min_km": 1.0
+  }
+}

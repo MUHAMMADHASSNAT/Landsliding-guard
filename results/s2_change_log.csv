@@ -1,0 +1,6 @@
+rid,date,place,scenes_before,scenes_after,candidates,note
+N01,2026-04-12,Dariyagali Road,7,10,0,
+N03,2025-07-17,"Salgran, Murree GT Road",12,6,0,
+N04,2024-04-30,"Aliot, Murree-Kohala Road",9,8,1,
+N07,2026-07-22,"Jhika Gali, Murree",12,2,0,fewer than 3 clear scenes before or after - no candidates (cloud)
+N08,2026-04-09,"Jhika Gali, Murree (one of several high-risk zones)",8,11,0,

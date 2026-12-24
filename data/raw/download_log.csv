@@ -1,0 +1,37 @@
+utc_time,url,file,bytes,status
+2026-12-24T11:28:39+00:00,https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E072_00_DEM/Copernicus_DSM_COG_10_N33_00_E072_00_DEM.tif,data/raw/glo30/Copernicus_DSM_COG_10_N33_00_E072_00_DEM.tif,42407422,ok
+2026-12-24T11:28:54+00:00,https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E073_00_DEM/Copernicus_DSM_COG_10_N33_00_E073_00_DEM.tif,data/raw/glo30/Copernicus_DSM_COG_10_N33_00_E073_00_DEM.tif,42735028,ok
+2026-12-24T11:29:13+00:00,https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N33_00_E074_00_DEM/Copernicus_DSM_COG_10_N33_00_E074_00_DEM.tif,data/raw/glo30/Copernicus_DSM_COG_10_N33_00_E074_00_DEM.tif,42582883,ok
+2026-12-24T11:29:28+00:00,https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E072_00_DEM/Copernicus_DSM_COG_10_N34_00_E072_00_DEM.tif,data/raw/glo30/Copernicus_DSM_COG_10_N34_00_E072_00_DEM.tif,42426157,ok
+2026-12-24T11:29:49+00:00,https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E073_00_DEM/Copernicus_DSM_COG_10_N34_00_E073_00_DEM.tif,data/raw/glo30/Copernicus_DSM_COG_10_N34_00_E073_00_DEM.tif,42643313,ok
+2026-12-24T11:30:09+00:00,https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E074_00_DEM/Copernicus_DSM_COG_10_N34_00_E074_00_DEM.tif,data/raw/glo30/Copernicus_DSM_COG_10_N34_00_E074_00_DEM.tif,40640907,ok
+2026-12-24T11:30:10+00:00,https://raw.githubusercontent.com/GEMScienceTools/gem-global-active-faults/master/geojson/gem_active_faults_harmonized.geojson,data/raw/faults/gem_active_faults_harmonized.geojson,10622730,ok
+2026-12-24T11:36:09+00:00,https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N33E072_Map.tif,data/raw/worldcover/ESA_WorldCover_10m_2021_v200_N33E072_Map.tif,153200236,ok
+2026-12-24T11:37:19+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd54,data/raw/cpec/landslides_area.dbf,2958347,ok
+2026-12-24T11:37:33+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd4d,data/raw/cpec/landslides_area.prj,176,ok
+2026-12-24T11:37:40+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd52,data/raw/cpec/landslides_area.shp,2946796,ok
+2026-12-24T11:37:55+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd4b,data/raw/cpec/landslides_area.shx,8764,ok
+2026-12-24T11:39:09+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd59,data/raw/cpec/landslides_points.dbf,2958347,ok
+2026-12-24T11:39:16+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd53,data/raw/cpec/landslides_points.prj,176,ok
+2026-12-24T11:39:19+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd51,data/raw/cpec/landslides_points.shp,47752,ok
+2026-12-24T11:39:55+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd50,data/raw/cpec/landslides_points.shx,8764,ok
+2026-12-24T11:40:50+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd60,data/raw/cpec/rock_fall_area.dbf,2646206,ok
+2026-12-24T11:41:03+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd5a,data/raw/cpec/rock_fall_area.prj,176,ok
+2026-12-24T11:41:17+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd5b,data/raw/cpec/rock_fall_area.shp,2610932,ok
+2026-12-24T11:41:39+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd56,data/raw/cpec/rock_fall_area.shx,7796,ok
+2026-12-24T11:42:38+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd62,data/raw/cpec/rock_fall_points.dbf,2646206,ok
+2026-12-24T11:42:42+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd61,data/raw/cpec/rock_fall_points.prj,145,ok
+2026-12-24T11:42:49+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd5d,data/raw/cpec/rock_fall_points.shp,42428,ok
+2026-12-24T11:42:51+00:00,https://china.scidb.cn/download?fileId=61ade24300eb5848da3afd5e,data/raw/cpec/rock_fall_points.shx,7796,ok
+2026-12-24T11:43:05+00:00,https://china.scidb.cn/download?fileId=61e6e6e2dda0ef0a74b974fd,data/raw/kkh/Buffer of 10km along KKH.rar.zip,200125,ok
+2026-12-24T11:43:15+00:00,https://china.scidb.cn/download?fileId=61e6e6e2dda0ef0a74b974fa,data/raw/kkh/Landslide attributions.rar.zip,168637,ok
+2026-12-24T11:43:42+00:00,https://china.scidb.cn/download?fileId=61e6e6e2dda0ef0a74b974fc,data/raw/kkh/Landslides datasets along the KKH.rar.zip,921988,ok
+2026-12-24T11:43:49+00:00,https://china.scidb.cn/download?fileId=61e6e6e2dda0ef0a74b974fb,data/raw/kkh/Landslides points along the KKH.rar.zip,96567,ok
+2026-12-24T11:44:01+00:00,https://zenodo.org/api/records/5109621/files/BGR-EGHA/LSAT-TestData-1.0.0.zip/content,data/raw/kaghan_bgr/LSAT-TestData-1.0.0.zip,5069761,ok
+2026-12-24T11:44:03+00:00,https://opendata.com.pk/dataset/b6f38165-26f7-4b73-9d1c-fcd1aebf9f22/resource/758434c7-d40c-449d-aa27-5e4900526ff1/download/landslide-prediction-of-muzaffarabad-pakistan..csv,data/raw/opendata_pk/muzaffarabad_landslide.csv,32831,ok
+2026-12-24T11:44:08+00:00,https://www.sciencebase.gov/catalog/file/get/583f4114e4b04fc80e3c4a1a?f=__disk__8b%2Fbd%2F2b%2F8bbd2b1b153605d4e91472f866b6cac1ab6804e6,data/raw/usgs_kashmir/summary_of_changes_v4.txt,5784,ok
+2026-12-24T11:44:39+00:00,https://www.sciencebase.gov/catalog/file/get/583f4114e4b04fc80e3c4a1a?f=__disk__64%2Ffe%2Fcc%2F64fecc5c3305dcbd64d4e64a395174c27c3512ad,data/raw/usgs_kashmir/ground_failure_events_V4.csv,68830,ok
+2026-12-24T11:45:11+00:00,https://www.sciencebase.gov/catalog/file/get/583f4114e4b04fc80e3c4a1a?f=__disk__80%2Fbf%2Ff9%2F80bff9f555f3ce3fbd492a1caf3a0a9cd7f0f691,data/raw/usgs_kashmir/Inventory_methods_V4.csv,74297,ok
+2026-12-24T11:45:17+00:00,https://www.sciencebase.gov/catalog/file/get/583f4114e4b04fc80e3c4a1a?f=__disk__f5%2F2c%2F97%2Ff52c97ffba43b69908ac980e8a16852f4e799595,data/raw/usgs_kashmir/README.txt,933,ok
+2026-12-24T11:45:43+00:00,https://gpm.nasa.gov/sites/default/files/downloads/global-landslide-susceptibility-map-2-27-23.tif,data/raw/nasa_lsm/global-landslide-susceptibility-map-2-27-23.tif,33493474,ok
+2026-12-24T11:55:25+00:00,https://www.sciencebase.gov/catalog/file/get/583f4114e4b04fc80e3c4a1a?f=__disk__52%2F76%2F6c%2F52766cc0b25cf3fd357e1228e291c7f33f9b10d4,data/raw/usgs_kashmir/GFDB_V4.zip,102244734,ok

@@ -1,0 +1,111 @@
+{
+ "Dariya Gali, Murree": null,
+ "Darya Gali, Murree": {
+  "place_id": 213832323,
+  "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "node",
+  "osm_id": 3657099886,
+  "lat": "33.9475369",
+  "lon": "73.3953632",
+  "category": "place",
+  "type": "village",
+  "place_rank": 19,
+  "importance": 0.14671796520943003,
+  "addresstype": "village",
+  "name": "Darya Gali",
+  "display_name": "Darya Gali, تحصیل مری, ضلع مری, راولپنڈی ڈویژن, پنجاب, پاکستان",
+  "namedetails": {
+   "name": "Darya Gali"
+  },
+  "boundingbox": [
+   "33.9275369",
+   "33.9675369",
+   "73.3753632",
+   "73.4153632"
+  ]
+ },
+ "Salgran, Murree": {
+  "place_id": 213277537,
+  "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "node",
+  "osm_id": 3596984270,
+  "lat": "33.8224533",
+  "lon": "73.2751637",
+  "category": "place",
+  "type": "village",
+  "place_rank": 19,
+  "importance": 0.14671555733577474,
+  "addresstype": "village",
+  "name": "Salgran",
+  "display_name": "Salgran, تحصیل مری, ضلع مری, راولپنڈی ڈویژن, پنجاب, پاکستان",
+  "namedetails": {
+   "name": "Salgran"
+  },
+  "boundingbox": [
+   "33.8024533",
+   "33.8424533",
+   "73.2551637",
+   "73.2951637"
+  ]
+ },
+ "Aliot, Murree": {
+  "place_id": 213344918,
+  "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "node",
+  "osm_id": 2466324600,
+  "lat": "33.9488560",
+  "lon": "73.4774125",
+  "category": "place",
+  "type": "village",
+  "place_rank": 19,
+  "importance": 0.14671555733577474,
+  "addresstype": "village",
+  "name": "علیوٹ",
+  "display_name": "علیوٹ, تحصیل مری, ضلع مری, راولپنڈی ڈویژن, پنجاب, پاکستان",
+  "namedetails": {
+   "name": "علیوٹ",
+   "name:en": "Aliot"
+  },
+  "boundingbox": [
+   "33.9288560",
+   "33.9688560",
+   "73.4574125",
+   "73.4974125"
+  ]
+ },
+ "Barian, Murree": null,
+ "Barian": null,
+ "Bariyan": null,
+ "Barian, Abbottabad": null,
+ "Jhika Gali, Murree": {
+  "place_id": 212833286,
+  "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "node",
+  "osm_id": 2466324603,
+  "lat": "33.9150700",
+  "lon": "73.4195413",
+  "category": "place",
+  "type": "village",
+  "place_rank": 19,
+  "importance": 0.3140788844789178,
+  "addresstype": "village",
+  "name": "جھیکا گلی",
+  "display_name": "جھیکا گلی, تحصیل مری, ضلع مری, راولپنڈی ڈویژن, پنجاب, پاکستان",
+  "namedetails": {
+   "name": "جھیکا گلی",
+   "name:ar": "جهيكا غلي",
+   "name:en": "Jhika Gali",
+   "name:ur": "جھیکا گلی"
+  },
+  "boundingbox": [
+   "33.8950700",
+   "33.9350700",
+   "73.3995413",
+   "73.4395413"
+  ]
+ },
+ "Dolai, Muzaffarabad": null,
+ "Dulai, Azad Kashmir": null,
+ "Dolai": null,
+ "Dulai": null
+}

@@ -1,0 +1,30 @@
+N01 2026-04-12 Dariyagali Road: 12 before / 11 after scenes
+C:\Users\Hasnat\Projects\landslideguard-murree\ml\scripts\s2_change_candidates.py:81: RuntimeWarning: All-NaN slice encountered
+  return np.nanmedian(np.stack(stack), axis=0), used
+C:\Users\Hasnat\Projects\landslideguard-murree\ml\scripts\s2_change_candidates.py:81: RuntimeWarning: All-NaN slice encountered
+  return np.nanmedian(np.stack(stack), axis=0), used
+N03 2025-07-17 Salgran, Murree GT Road: 13 before / 8 after scenes
+C:\Users\Hasnat\Projects\landslideguard-murree\ml\scripts\s2_change_candidates.py:81: RuntimeWarning: All-NaN slice encountered
+  return np.nanmedian(np.stack(stack), axis=0), used
+C:\Users\Hasnat\Projects\landslideguard-murree\ml\scripts\s2_change_candidates.py:81: RuntimeWarning: All-NaN slice encountered
+  return np.nanmedian(np.stack(stack), axis=0), used
+N04 2024-04-30 Aliot, Murree-Kohala Road: 9 before / 10 after scenes
+C:\Users\Hasnat\Projects\landslideguard-murree\ml\scripts\s2_change_candidates.py:81: RuntimeWarning: All-NaN slice encountered
+  return np.nanmedian(np.stack(stack), axis=0), used
+C:\Users\Hasnat\Projects\landslideguard-murree\ml\scripts\s2_change_candidates.py:81: RuntimeWarning: All-NaN slice encountered
+  return np.nanmedian(np.stack(stack), axis=0), used
+N07 2026-07-22 Jhika Gali, Murree: 17 before / 8 after scenes
+C:\Users\Hasnat\Projects\landslideguard-murree\ml\scripts\s2_change_candidates.py:81: RuntimeWarning: All-NaN slice encountered
+  return np.nanmedian(np.stack(stack), axis=0), used
+C:\Users\Hasnat\Projects\landslideguard-murree\ml\scripts\s2_change_candidates.py:81: RuntimeWarning: All-NaN slice encountered
+  return np.nanmedian(np.stack(stack), axis=0), used
+N08 2026-04-09 Jhika Gali, Murree (one of sev: 13 before / 12 after scenes
+C:\Users\Hasnat\Projects\landslideguard-murree\ml\scripts\s2_change_candidates.py:81: RuntimeWarning: All-NaN slice encountered
+  return np.nanmedian(np.stack(stack), axis=0), used
+C:\Users\Hasnat\Projects\landslideguard-murree\ml\scripts\s2_change_candidates.py:81: RuntimeWarning: All-NaN slice encountered
+  return np.nanmedian(np.stack(stack), axis=0), used
+{'rid': 'N01', 'date': '2026-04-12', 'place': 'Dariyagali Road', 'scenes_before': 7, 'scenes_after': 10, 'candidates': 0, 'note': ''}
+{'rid': 'N03', 'date': '2025-07-17', 'place': 'Salgran, Murree GT Road', 'scenes_before': 12, 'scenes_after': 6, 'candidates': 0, 'note': ''}
+{'rid': 'N04', 'date': '2024-04-30', 'place': 'Aliot, Murree-Kohala Road', 'scenes_before': 9, 'scenes_after': 8, 'candidates': 1, 'note': ''}
+{'rid': 'N07', 'date': '2026-07-22', 'place': 'Jhika Gali, Murree', 'scenes_before': 12, 'scenes_after': 2, 'candidates': 0, 'note': 'fewer than 3 clear scenes before or after - no candidates (cloud)'}
+{'rid': 'N08', 'date': '2026-04-09', 'place': 'Jhika Gali, Murree (one of several high-risk zones)', 'scenes_before': 8, 'scenes_after': 11, 'candidates': 0, 'note': ''}
