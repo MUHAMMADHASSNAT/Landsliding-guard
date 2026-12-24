@@ -79,3 +79,32 @@ Aakhri update: 2026-12-24. Project ab **C:\Users\Hasnat\Projects\landslideguard-
 **Test hua:** start.bat ke andar wali commands (uvicorn, npm build/start) alag alag chala kar dekhi; .bat files khud poori nahi chalayi gayin. Docker **nahi** chala (PC par Docker nahi hai).
 **Fail hua:** Docker stack end-to-end test nahi hua.
 **Aap ko kya karna hai:** Docker Desktop install karein (https://www.docker.com/products/docker-desktop/), phir `docker compose up --build`. Agar error aaye to mujhe batayein.
+
+---
+
+## Aakhri table: Feature | Working / Partial / Not done | Evidence
+
+| Feature | Status | Evidence |
+|---|---|---|
+| Data audit (DATA.md, har dataset asal file se) | Working | DATA.md, `data/raw/download_log.csv` |
+| Murree candidate inventory (sab Unverified) | Working | `data/murree/inventory.csv` (6 rows), test `test_pipeline.py` |
+| Terrain/soil/stream/fault features 30 m | Working | `data/features/{murree,region}/*.tif`, `build_features.py` |
+| Labelling page + do-insaan verification + export | Working | `/label` screenshot, API tests (verify/second-check/export) |
+| 100–200 verified Murree sites | Not done | Is ke liye insaani labelling chahiye (0 abhi tak) |
+| Susceptibility LR vs RF vs XGBoost, spatial CV, SHAP, calibration | Working | MODEL_CARD.md, `results/susceptibility_cv_*.csv`, `results/figures/` |
+| Earthquake vs rainfall results alag | Partial | Earthquake vs "trigger not recorded" alag hain; rainfall-triggered inventory mili hi nahi |
+| Murree par model validation | Not done | 0 verified sites |
+| U-Net code + notebook + class imbalance + IoU/F1/P/R | Partial | CPU smoke test (`unet_metrics_smoke.json`); full GPU training user step hai |
+| U-Net Murree detections → labelling page (Unverified) | Partial | Script bana aur test hua (dry run); weak model ko gate rok deta hai |
+| Dynamic risk rule (documented, configurable) | Working | `config/risk_rule.json`, docs/risk_rule.md, tests |
+| Risk map (rang, reasons, time, confidence) | Working | Screenshot, `/api/segments` |
+| Route planner (fastest vs lower-risk) | Working | Browser test Murree→Kohala, `test_api_map_reports.py` |
+| Citizen reports + safe photo upload | Working | API tests (size, type, EXIF re-encode, rate limit) |
+| Alerts: web push / email / Telegram / SMS plug-in | Partial | Code aur tests hain; asal bhejna keys ke baghair test nahi hua |
+| Admin: verify reports, close roads, alerts, audit log | Working | `/admin` screenshot, API tests |
+| Login, roles, validation, rate limits | Working | `test_api_auth_sites.py` |
+| Urdu RTL + English, mobile, low-data mode | Working | Urdu mobile screenshot, vitest i18n tests |
+| PostgreSQL/PostGIS + Docker Compose | Partial | Files likhi hain; Docker PC par nahi tha, is liye chalaya nahi |
+| One-command start (Windows) | Partial | `start.bat` likha; andar wali commands test huin, .bat poora nahi chalaya |
+| Docs: README, DEPLOY, ARCHITECTURE/DB, MODEL_CARD, REPORT_OUTLINE, VIVA_DEMO | Working | `docs/`, root files |
+| Tests | Working | 31 pytest + 6 vitest pass, `npm run build` theek |
