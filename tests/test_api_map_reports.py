@@ -40,6 +40,13 @@ def test_route_fastest_vs_lower_risk(client):
     assert r["note"].startswith("Neither route is guaranteed safe")
     labels = {k: v for k, v in r.items() if k != "note"}
     assert "safe" not in str(labels).lower()          # no route is ever labelled "safe"
+    # the route comes in stretches by level that cover it end to end, in order
+    for name in ("fastest", "lower_risk"):
+        st = r[name]["stretches"]
+        assert st[0]["from_km"] == 0 and abs(st[-1]["to_km"] - r[name]["distance_km"]) < 0.02
+        assert all(a["to_km"] == b["from_km"] for a, b in zip(st, st[1:]))
+        assert all(a["level"] != b["level"] for a, b in zip(st, st[1:]))
+    assert "red" in {s["level"] for s in r["fastest"]["stretches"]}
 
 
 def test_route_outside_area_rejected(client):

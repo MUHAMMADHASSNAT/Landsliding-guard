@@ -114,6 +114,7 @@ class Router:
         coords, dist, tt = [], 0.0, 0.0
         km = {lv: 0.0 for lv in LEVELS}
         worst = 0
+        stretches: list[dict] = []   # consecutive edges with the same level, in travel order
         for u, v in zip(path[:-1], path[1:]):
             data = min(self.G[u][v].values(), key=lambda d: d.get("travel_time", 1.0))
             L = float(data.get("length", 0))
@@ -131,9 +132,19 @@ class Router:
             if coords and pts and tuple(coords[-1]) != tuple(pts[0]):
                 pts = pts[::-1] if tuple(pts[-1]) == tuple(coords[-1]) else pts
             coords.extend([list(p) for p in (pts[1:] if coords else pts)])
+            if stretches and stretches[-1]["level"] == LEVELS[lvl]:
+                st = stretches[-1]
+                st["coordinates"].extend([list(p) for p in pts[1:]])
+            else:
+                st = {"level": LEVELS[lvl], "from_km": (dist - L) / 1000, "coordinates": [list(p) for p in pts]}
+                stretches.append(st)
+            st["to_km"] = dist / 1000
+        for st in stretches:
+            st["from_km"], st["to_km"] = round(st["from_km"], 2), round(st["to_km"], 2)
         return {"distance_km": round(dist / 1000, 2), "time_min": round(tt / 60, 1),
                 "worst_level": LEVELS[worst], "km_by_level": {k: round(v, 2) for k, v in km.items()},
-                "geometry": {"type": "LineString", "coordinates": coords}, "nodes": [str(n) for n in path]}
+                "geometry": {"type": "LineString", "coordinates": coords}, "stretches": stretches,
+                "nodes": [str(n) for n in path]}
 
 
 router = Router()
