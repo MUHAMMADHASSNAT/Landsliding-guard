@@ -16,15 +16,16 @@ export default function About() {
       <div className="rounded border border-red-300 bg-red-50 p-3 font-semibold text-red-900">{t("disclaimer")}</div>
       {ur ? (
         <>
-          <p>یہ دو طلبہ کا فائنل ایئر پراجیکٹ ہے۔ نقشہ مری، ایکسپریس وے، نتھیا گلی اور کوہالہ کی سڑکوں کو 50 سے 100 میٹر کے حصوں میں بانٹ کر ہر حصے کے ساتھ ڈھلوان اور بارش کی بنیاد پر خطرے کی سطح دکھاتا ہے۔</p>
+          <p>یہ دو طلبہ کا فائنل ایئر پراجیکٹ ہے۔ نقشہ مری، ایکسپریس وے، نتھیا گلی اور کوہالہ کی سڑکوں کو زیادہ سے زیادہ 100 میٹر کے حصوں میں بانٹ کر ہر حصے کا خطرہ دکھاتا ہے۔ بنیادی خطرہ ایک علاقائی ماڈل (XGBoost) سے آتا ہے جو کشمیر 2005 زلزلے اور کاغان وادی کی لینڈ سلائیڈز پر سیکھا گیا ہے، اور بارش ہونے پر سطح بڑھائی جاتی ہے۔</p>
           <p>بارش کا اصول ایک سادہ، قابلِ تبدیلی قاعدہ ہے، تربیت یافتہ پیش گوئی نہیں۔ مری کے لیے ابھی کافی تصدیق شدہ لینڈ سلائیڈ مقامات موجود نہیں، اس لیے نتائج تجرباتی ہیں۔</p>
         </>
       ) : (
         <>
           <p>
             This is a two-student final-year project. Roads around Murree, the Expressway, Nathia Gali side roads and Kohala are cut into
-            50–100 m segments. Each segment gets a terrain-based susceptibility and is raised by recent and forecast rain using a simple,
-            documented and configurable rule.
+            pieces of up to 100 m. Each piece gets a relative susceptibility score from a regional XGBoost model trained on mapped
+            landslides of the 2005 Kashmir earthquake and the Kaghan valley (terrain, streams, faults and soil), and its level is raised
+            by recent and forecast rain using a simple, documented and configurable rule.
           </p>
           <p>
             <b>What it is not:</b> it is not a trained rainfall forecast and it is not validated for Murree, because no public, dated and

@@ -17,6 +17,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.request
@@ -111,6 +112,8 @@ async def run(url: str, out: str, wait: float, width: int, height: int, mobile: 
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Urdu / symbols on Windows consoles
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
     ap.add_argument("out")

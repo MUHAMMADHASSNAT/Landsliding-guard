@@ -40,3 +40,15 @@ def test_grid_covers_study_area():
     assert len(pts) == 8 * 9
     assert min(p[0] for p in pts) > 33.75 and max(p[0] for p in pts) < 34.15
     assert min(p[1] for p in pts) > 73.20 and max(p[1] for p in pts) < 73.65
+
+
+def test_reasons_use_stream_distance_and_model_factors():
+    from api.app.state import reasons_for
+    seg = {"reasons": {"slope_p90": 41.6, "dist_stream": 60.0, "dist_fault": 5000.0,
+                       "top_factors": [{"feature": "slope", "effect": "raises"},
+                                       {"feature": "twi", "effect": "raises"}]}}
+    codes = [r["code"] for r in reasons_for(seg, None)]
+    assert codes == ["slope", "model_factor", "model_factor", "near_river"]   # fault far away: not listed
+    assert reasons_for(seg, None)[0]["value"] == 42
+    old = {"reasons": {"dist_river": 100.0}}                                    # older files: OSM river distance
+    assert [r["code"] for r in reasons_for(old, None)] == ["near_river"]

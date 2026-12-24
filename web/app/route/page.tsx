@@ -51,6 +51,12 @@ export default function RoutePage() {
         m.addLayer({ id, type: "line", source: id, paint: { "line-color": color, "line-width": 5, "line-dasharray": [...dash] } });
       }
       m.on("click", (e) => setPoint(e.lngLat.lng, e.lngLat.lat));
+      // shareable links: /route?from=lat,lon&to=lat,lon (validated against the study area)
+      const q = new URLSearchParams(window.location.search);
+      for (const k of ["from", "to"]) {
+        const [lat, lon] = (q.get(k) || "").split(",").map(Number);
+        if (lat >= 33.75 && lat <= 34.15 && lon >= 73.2 && lon <= 73.65) setPoint(lon, lat);
+      }
       try {
         const fc = await api("/api/segments?lite=true");
         (m.getSource("lite") as GeoJSONSource).setData(fc as never);

@@ -1,0 +1,81 @@
+# PROGRESS.md: LandslideGuard Murree (Roman Urdu)
+
+Aakhri update: 2026-12-24. Project ab **C:\Users\Hasnat\Projects\landslideguard-murree** mein hai.
+(D: drive kaam ke dauran disconnect ho gayi thi, is liye sab kuch C: par dobara banaya. D: wali copy purani hai.)
+
+---
+
+## Phase 0: Plan aur working slice
+**Kya bana:** PLAN.md; roads → slope → simple risk → map wala pehla working slice.
+**Test hua:** API tests pass, map par roads rang ke saath nazar aayin.
+**Fail hua:** kuch nahi.
+**Aap ko kya karna hai:** kuch nahi.
+
+## Phase 1: Data
+**Kya bana:**
+- Har dataset asal file se check kiya gaya, aur sab DATA.md mein likha hai (link, licence, citation, records, coordinates, dates).
+- Kashmir 2005 zalzale ke 6,807 landslide polygons (USGS) aur Kaghan/Siran ke 3,820 polygons (BGR–GSP) training ke liye.
+- GLO-30 DEM se slope, aspect, curvature, relief, TWI aur DEM se nikle nalay (streams). WorldCover, SoilGrids (clay/sand), GEM faults bhi.
+- OSM se 24,432 road edges → 54,639 tukre (har ek zyada se zyada 100 m).
+- Murree ki 9 news reports parhi gayin (apne alfaz mein summary). 5 jagah settlement level par geocode huin. Sentinel-2 se 1 mumkin candidate mila. Ye **sab "Unverified"** hain.
+- CHIRPS v3 se har report se pehle ki barish (sirf sanity check, validation nahi).
+
+**Test hua:** download log (`data/raw/download_log.csv`), record counts script se nikale, aur inventory par "sirf Unverified likh sakta hai" wala test.
+
+**Fail hua (seedhi baat):**
+- NASA COOLR: har link 404, viewer par anti-bot. Download nahi hua.
+- NSIDC HMA catalog: free Earthdata login chahiye.
+- Overpass se regional rivers/roads: saare mirrors timeout. Is ki jagah DEM streams use kiye.
+- Murree ka koi public, dated, verified landslide inventory maujood nahi.
+- Muzaffarabad CSV reject ki: na coordinates, na licence.
+
+**Aap ko kya karna hai:**
+1. (Optional) COOLR CSV khud download karein: https://landslides.nasa.gov/viewer → `data/raw/coolr/` mein rakhein.
+2. (Optional) Free Earthdata account banayein: https://urs.earthdata.nasa.gov/users/new (HMA catalog ke liye).
+
+## Phase 2: Labelling page
+**Kya bana:** `/label` page: satellite map (Sentinel-2 cloudless), point/polygon, date aur confidence, Verify/Reject, **doosre insaan ka second check** (wohi banda dobara check nahi kar sakta), CSV/GeoJSON export.
+**Test hua:** API tests (verify, reject, second-check, export, formula-injection), browser screenshot (6 candidates nazar aaye).
+**Fail hua:** kuch nahi.
+**Aap ko kya karna hai:** Admin → Users mein dono students ko `labeller` role dein. Phir 100–200 Murree sites verify karein (har site do mukhtalif log check karein). 30 verified sites ke baad hi "validated" ki baat ho sakti hai.
+
+## Phase 3: Models
+**Kya bana:**
+- Susceptibility: Logistic Regression vs Random Forest vs XGBoost, **spatial block CV** (5 km aur 15 km blocks), ROC-AUC, PR-AUC, F1, Brier, calibration aur TreeSHAP. Zalzale wali (Kashmir 2005) aur "trigger maloom nahi" wali (Kaghan) inventories ke results alag alag hain, aur ek se doosri par transfer test bhi hai. Numbers MODEL_CARD.md mein hain.
+- WorldCover ko main model se nikala, kyun ke 2005 ke landslide nishaan 2021 mein bhi "bare" dikhte hain (label leakage). Ye sirf ek flagged sensitivity run mein hai.
+- U-Net (Landslide4Sense): code, Colab/Kaggle notebook, CPU smoke test (160 patches, 2 epochs). Smoke ka F1 0.30 hai. Ye **result nahi**, sirf proof hai ke code chalta hai.
+- Murree inference script: agar held-out F1 0.5 se kam ho to wo candidates bhejne se **inkaar** karta hai (test kiya).
+- Dynamic risk ek likha hua, configurable rule hai (docs/risk_rule.md). Ye forecast nahi hai.
+
+**Test hua (asal numbers, spatial block CV):**
+- Full features (12), sab inventories, 5 km blocks: XGBoost ROC-AUC 0.847 ± 0.026, RF 0.848, LR 0.829. 15 km blocks par LR 0.825, RF 0.821, XGBoost 0.815, yani sakht spatial test par simple model bhi utna hi acha hai.
+- SHAP ne dikhaya ke full model ka sab se bara factor **elevation** aur doosra **fault se faasla** hai. Ye zyada tar 2005 zalzale ki jagah ko yaad karte hain, Murree ki barish wali slides ko nahi. Is liye app mein **terrain variant** lagaya (elevation aur fault ke baghair): XGBoost ROC-AUC 0.781 ± 0.022 (5 km), 0.762 ± 0.024 (15 km).
+- Transfer (terrain): Kashmir → Kaghan 0.746, Kaghan → Kashmir 0.696.
+- Murree sarkon ki lambai ke hisaab se: hara 61.2%, peela 25.4%, narangi 10.4%, laal 3.0% (barish se pehle).
+- Saari tables MODEL_CARD.md mein script se bhari gayi hain (`model_card_tables.py`); haath se koi number nahi likha.
+- U-Net smoke metrics: `results/unet_metrics_smoke.json`.
+
+**Fail hua:** Murree par model validate **nahi** ho saka (0 verified sites). Rainfall-triggered regional inventory nahi mili. Full U-Net training CPU par mumkin nahi.
+
+**Aap ko kya karna hai:** U-Net ko Colab par train karein (README → "U-Net"): 1 ghanta, free T4 GPU. Phir `unet_l4s.pt` ko `models\` aur `unet_metrics.json` ko `results\` mein rakh kar `unet_murree_inference.py` chalayein.
+
+## Phase 4: Web app
+**Kya bana:** Next.js + MapLibre frontend aur FastAPI backend:
+- Risk map: hara/peela/narangi/laal rang, har tukre par "kyun" (slope, model factors, barish), data ka waqt aur confidence.
+- Route planner: fastest vs lower-risk. Kabhi "safe" nahi likha.
+- Citizen reports (photo re-encode hoti hai, GPS hata diya jata hai), alerts (email/Telegram/web push/SMS plug-in), admin dashboard (reports, road closures, alerts, users, audit log).
+- Urdu RTL + English, mobile, low-data mode, share-able route link (`/route?from=lat,lon&to=lat,lon`).
+- Security: bcrypt, JWT, roles, rate limits, input validation, safe uploads, security headers.
+
+**Test hua:** 31 API tests + 6 frontend tests pass; `npm run build` theek; browser screenshots (risk map, route Murree→Kohala, Urdu mobile, labelling, admin).
+- Route test (naya model, Murree → Kohala): fastest 40.91 km / 29.4 min (laal 5.26 km); lower-risk 30.70 km / 33.8 min (laal 0.40 km). Route API 0.16 s; main roads ka data 282 KB (gzip).
+
+**Fail hua / theek kiya:** "Reload data" road closure hone par crash kar sakta tha (foreign key). Ab upsert hai aur us ka test bhi hai. MapLibre worker load nahi ho raha tha (fix kiya); mobile par map ki height 0 thi (fix kiya); RTL mein legend zoom buttons ke neeche chhup raha tha (fix kiya).
+
+**Aap ko kya karna hai:** (Optional) alerts ke liye keys `.env` mein daalein (SMTP / Telegram bot token / VAPID). Bina keys ke alerts "skipped" dikhate hain.
+
+## Phase 5: Deployment aur documents
+**Kya bana:** `setup.bat`, `start.bat`, `run_pipeline.bat`, `.env.example`, Docker Compose (PostGIS + API + web), README (Windows), docs/DEPLOY.md, docs/ARCHITECTURE.md (architecture + DB diagram), DATA.md, MODEL_CARD.md, docs/REPORT_OUTLINE.md, docs/VIVA_DEMO.md (5 minute script), docs/risk_rule.md.
+**Test hua:** start.bat ke andar wali commands (uvicorn, npm build/start) alag alag chala kar dekhi; .bat files khud poori nahi chalayi gayin. Docker **nahi** chala (PC par Docker nahi hai).
+**Fail hua:** Docker stack end-to-end test nahi hua.
+**Aap ko kya karna hai:** Docker Desktop install karein (https://www.docker.com/products/docker-desktop/), phir `docker compose up --build`. Agar error aaye to mujhe batayein.

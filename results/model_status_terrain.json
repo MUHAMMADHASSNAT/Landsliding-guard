@@ -1,0 +1,55 @@
+{
+  "model_name": "xgboost-regional-v1-terrain",
+  "variant": "terrain",
+  "created": "2026-12-24T14:28:07+00:00",
+  "trained_on": "USGS GFDB v4 Kashmir 2005 (Basharat 2014, 2016; Sato 2007) + BGR-GSP Kaghan/Siran inventory",
+  "features": [
+    "slope",
+    "northness",
+    "eastness",
+    "profile_curv",
+    "plan_curv",
+    "relief",
+    "twi",
+    "dist_stream",
+    "clay",
+    "sand"
+  ],
+  "cv": {
+    "scheme": "spatial block CV, 5 km blocks, 5 folds, 1:3 positive:negative sample",
+    "roc_auc": 0.781,
+    "pr_auc": 0.549,
+    "f1": 0.55
+  },
+  "validated_on_murree": false,
+  "murree_verified_sites_used": 0,
+  "score_meaning": "relative susceptibility score from a 1:3 sample, not a probability of failure",
+  "global_top_factors": [
+    {
+      "feature": "sand",
+      "mean_abs_shap": 0.4835
+    },
+    {
+      "feature": "dist_stream",
+      "mean_abs_shap": 0.4771
+    },
+    {
+      "feature": "northness",
+      "mean_abs_shap": 0.4732
+    },
+    {
+      "feature": "slope",
+      "mean_abs_shap": 0.3648
+    },
+    {
+      "feature": "clay",
+      "mean_abs_shap": 0.2705
+    }
+  ],
+  "murree_score_quantiles": {
+    "p10": 0.016875650733709335,
+    "median": 0.16356928646564484,
+    "p90": 0.5592249870300292
+  },
+  "note": "Experimental, not validated for Murree. Trained on earthquake (2005) and trigger-unknown inventories north of Murree; no dated rainfall-triggered inventory was available."
+}

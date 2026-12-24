@@ -1,0 +1,13 @@
+feature,mean_abs_shap,mean_shap_when_high
+elevation,0.7746,-0.8581
+dist_fault,0.5148,-0.6101
+northness,0.4829,-0.5563
+relief,0.474,0.377
+sand,0.3798,-0.4484
+dist_stream,0.3342,-0.2698
+slope,0.3025,0.2562
+clay,0.2012,-0.2057
+plan_curv,0.1095,0.0697
+profile_curv,0.0781,-0.0195
+twi,0.0534,-0.0268
+eastness,0.051,-0.0139

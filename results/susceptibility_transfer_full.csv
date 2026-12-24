@@ -1,0 +1,7 @@
+train,test,model,roc_auc,pr_auc,f1,precision,recall,brier,prevalence
+eq_kashmir2005,kaghan_not_recorded,logistic_regression,0.8213,0.671,0.6012,0.5074,0.7374,0.1664,0.25
+eq_kashmir2005,kaghan_not_recorded,random_forest,0.8144,0.6804,0.6056,0.631,0.5822,0.1394,0.25
+eq_kashmir2005,kaghan_not_recorded,xgboost,0.8149,0.6798,0.6082,0.5522,0.6767,0.1541,0.25
+kaghan_not_recorded,eq_kashmir2005,logistic_regression,0.7926,0.5626,0.5676,0.4963,0.6628,0.1703,0.25
+kaghan_not_recorded,eq_kashmir2005,random_forest,0.7833,0.5874,0.5028,0.6363,0.4155,0.1481,0.25
+kaghan_not_recorded,eq_kashmir2005,xgboost,0.7757,0.5795,0.5395,0.5938,0.4943,0.1576,0.25

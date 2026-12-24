@@ -62,8 +62,9 @@ def reasons_for(seg: dict, cell) -> list[dict]:
         out.append({"code": "slope", "value": round(sp), "unit": "deg"})
     for f in (r.get("top_factors") or [])[:3]:
         out.append({"code": "model_factor", "feature": f.get("feature"), "effect": f.get("effect")})
-    if r.get("dist_river") is not None and r["dist_river"] < 150:
-        out.append({"code": "near_river", "value": round(r["dist_river"]), "unit": "m"})
+    d_water = r.get("dist_stream", r.get("dist_river"))
+    if d_water is not None and d_water < 150:
+        out.append({"code": "near_river", "value": round(d_water), "unit": "m"})
     if r.get("dist_fault") is not None and r["dist_fault"] < 1000:
         out.append({"code": "near_fault", "value": round(r["dist_fault"]), "unit": "m"})
     if cell is not None:

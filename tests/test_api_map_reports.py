@@ -124,3 +124,19 @@ def test_public_alerts_only_sent_and_push_key(client):
     assert "Draft only" not in titles and "Test alert" in titles
     assert client.get("/api/push/key").json() == {"public_key": None}
     assert d["status"] == "draft"
+
+
+def test_reload_data_keeps_closures_and_updates_segments(client):
+    """Regression: reloading pipeline data used to delete all segments, which fails while a
+    road closure still references one (foreign key)."""
+    a = admin_headers(client)
+    r = client.post("/api/admin/closures", json={"segment_ids": ["1-2-0-0"], "reason": "rockfall reported",
+                                                 "source": "test"}, headers=a)
+    assert r.status_code == 200
+    r = client.post("/api/admin/reload-data", headers=a)
+    assert r.status_code == 200, r.text
+    assert r.json()["segments"] == 4
+    closures = client.get("/api/admin/closures", headers=a).json()
+    assert any(c["segment_id"] == "1-2-0-0" and c["active"] for c in closures)
+    for c in closures:
+        client.post(f"/api/admin/closures/{c['id']}/reopen", headers=a)

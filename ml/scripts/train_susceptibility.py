@@ -56,6 +56,12 @@ SEED = 42
 FEATS = ["slope", "northness", "eastness", "profile_curv", "plan_curv", "relief", "twi", "elevation",
          "dist_stream", "dist_fault", "clay", "sand"]
 LOG_FEATS = {"dist_stream", "dist_fault"}
+# "terrain" variant: drops elevation and distance-to-fault, which mostly encode WHERE the 2005
+# earthquake rupture and its valleys are, not slope physics that would transfer to rain-triggered
+# failures around Murree. Chosen for deployment on that a-priori argument (no Murree data to compare).
+VARIANTS = {"full": FEATS, "terrain": [f for f in FEATS if f not in ("elevation", "dist_fault")]}
+ALL_FEATS = list(FEATS)
+SUFFIX = ""
 LC_CLASSES = [10, 20, 30, 40, 50, 60]  # tree, shrub, grass, crop, built, bare (sensitivity run only)
 PX_PER_POLY, NEG_RATIO, NEG_BUFFER_M, HULL_BUFFER_M = 5, 3, 200, 500
 BLOCKS_KM = [5, 15]
@@ -93,7 +99,7 @@ def sample(inv: gpd.GeoDataFrame, stack: dict, meta: dict, rng) -> pd.DataFrame:
     poly_id = rasterize(((g, i + 1) for i, g in enumerate(inv.geometry)), out_shape=(H, W), transform=tr,
                         fill=0, dtype="int32", all_touched=True)
     near = ndimage.distance_transform_edt(poly_id == 0) * abs(tr.a) < NEG_BUFFER_M
-    valid = np.all([np.isfinite(stack[n]) for n in FEATS], axis=0)
+    valid = np.all([np.isfinite(stack[n]) for n in ALL_FEATS], axis=0)  # same sample for every variant
     rows = []
     for grp, trig in GROUPS.items():
         sel = inv.index[inv["trigger"] == trig].to_numpy()
@@ -116,7 +122,14 @@ def sample(inv: gpd.GeoDataFrame, stack: dict, meta: dict, rng) -> pd.DataFrame:
     return s
 
 
+MODEL_NAMES = ["logistic_regression", "random_forest", "xgboost"]
+
+
 def models(pos_weight: float) -> dict:
+    return {k: v for k, v in _models(pos_weight).items() if k in MODEL_NAMES or k == "xgboost"}
+
+
+def _models(pos_weight: float) -> dict:
     return {
         "logistic_regression": make_pipeline(StandardScaler(), LogisticRegression(max_iter=3000, class_weight="balanced")),
         "random_forest": RandomForestClassifier(n_estimators=300, min_samples_leaf=5, n_jobs=-1,
@@ -175,7 +188,7 @@ def plots(cv_df: pd.DataFrame, cal: pd.DataFrame, shap_imp: pd.DataFrame) -> Non
     ax = piv.plot.bar(figsize=(8, 4), ylim=(0.5, 1.0), rot=0)
     ax.set_ylabel("ROC-AUC (spatial block CV, 5 km)")
     ax.set_title("Regional susceptibility models (not validated for Murree)")
-    plt.tight_layout(); plt.savefig(FIG / "susceptibility_cv_rocauc.png", dpi=150); plt.close()
+    plt.tight_layout(); plt.savefig(FIG / f"susceptibility_cv_rocauc{SUFFIX}.png", dpi=150); plt.close()
     c = cal[(cal.model == "xgboost") & cal.experiment.str.contains("block5km") & ~cal.experiment.str.contains("landcover")]
     fig, ax = plt.subplots(figsize=(5, 5))
     for e, g in c.groupby("experiment"):
@@ -183,11 +196,11 @@ def plots(cv_df: pd.DataFrame, cal: pd.DataFrame, shap_imp: pd.DataFrame) -> Non
     ax.plot([0, 1], [0, 1], "k--", lw=1)
     ax.set_xlabel("mean predicted score"); ax.set_ylabel("observed landslide fraction (sample)")
     ax.set_title("Calibration, XGBoost, out-of-fold"); ax.legend(fontsize=7)
-    plt.tight_layout(); plt.savefig(FIG / "susceptibility_calibration.png", dpi=150); plt.close()
+    plt.tight_layout(); plt.savefig(FIG / f"susceptibility_calibration{SUFFIX}.png", dpi=150); plt.close()
     fig, ax = plt.subplots(figsize=(6, 4))
     shap_imp.sort_values("mean_abs_shap").plot.barh(x="feature", y="mean_abs_shap", ax=ax, legend=False)
     ax.set_xlabel("mean |SHAP| (log-odds)"); ax.set_title("XGBoost feature importance (TreeSHAP)")
-    plt.tight_layout(); plt.savefig(FIG / "susceptibility_shap.png", dpi=150); plt.close()
+    plt.tight_layout(); plt.savefig(FIG / f"susceptibility_shap{SUFFIX}.png", dpi=150); plt.close()
 
 
 def predict_murree(model: xgb.XGBClassifier) -> dict | None:
@@ -204,7 +217,7 @@ def predict_murree(model: xgb.XGBClassifier) -> dict | None:
         part = idx[i:i + 500_000]
         out[part] = model.predict_proba(design(stack, part, False))[:, 1]
     out = out.reshape(valid.shape)
-    with rasterio.open(folder / "susceptibility.tif", "w", **{**meta, "dtype": "float32", "nodata": np.nan,
+    with rasterio.open(folder / f"susceptibility{SUFFIX}.tif", "w", **{**meta, "dtype": "float32", "nodata": np.nan,
                                                                "compress": "deflate", "predictor": 3}) as dst:
         dst.write(out, 1)
     q = np.nanpercentile(out, [10, 50, 90])
@@ -212,15 +225,65 @@ def predict_murree(model: xgb.XGBClassifier) -> dict | None:
     return {"p10": float(q[0]), "median": float(q[1]), "p90": float(q[2])}
 
 
+def write_status(variant: str, deploy: bool) -> None:
+    """model_status{SUFFIX}.json from the saved CV / SHAP / raster outputs; --deploy makes it the app's model."""
+    import shutil
+    summ = pd.read_csv(RESULTS / f"susceptibility_cv{SUFFIX}.csv")
+    shap_imp = pd.read_csv(RESULTS / f"shap_importance{SUFFIX}.csv")
+    with rasterio.open(FEATURES / "murree" / f"susceptibility{SUFFIX}.tif") as src:
+        a = src.read(1)
+    q = np.nanpercentile(a, [10, 50, 90])
+    pick = summ[(summ.experiment == "all|block5km") & (summ.model == "xgboost")].iloc[0]
+    status = {
+        "model_name": f"xgboost-regional-v1-{variant}",
+        "variant": variant,
+        "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "trained_on": "USGS GFDB v4 Kashmir 2005 (Basharat 2014, 2016; Sato 2007) + BGR-GSP Kaghan/Siran inventory",
+        "features": FEATS,
+        "cv": {"scheme": "spatial block CV, 5 km blocks, 5 folds, 1:3 positive:negative sample",
+               "roc_auc": round(float(pick.roc_auc_mean), 3), "pr_auc": round(float(pick.pr_auc_mean), 3),
+               "f1": round(float(pick.f1_mean), 3)},
+        "validated_on_murree": False,
+        "murree_verified_sites_used": 0,
+        "score_meaning": "relative susceptibility score from a 1:3 sample, not a probability of failure",
+        "global_top_factors": shap_imp.head(5)[["feature", "mean_abs_shap"]].to_dict("records"),
+        "murree_score_quantiles": {"p10": float(q[0]), "median": float(q[1]), "p90": float(q[2])},
+        "note": "Experimental, not validated for Murree. Trained on earthquake (2005) and trigger-unknown "
+                "inventories north of Murree; no dated rainfall-triggered inventory was available.",
+    }
+    (RESULTS / f"model_status{SUFFIX}.json").write_text(json.dumps(status, indent=2), encoding="utf-8")
+    if deploy:
+        shutil.copy(MODELS / f"xgb_susceptibility{SUFFIX}.json", MODELS / "xgb_susceptibility.json")
+        shutil.copy(FEATURES / "murree" / f"susceptibility{SUFFIX}.tif", FEATURES / "murree" / "susceptibility.tif")
+        (RESULTS / "model_status.json").write_text(json.dumps(status, indent=2), encoding="utf-8")
+        print("deployed:", status["model_name"])
+    print(f"model_status{SUFFIX}.json written")
+
+
 def main() -> None:
+    import argparse
+    global FEATS, SUFFIX, MODEL_NAMES
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--variant", choices=list(VARIANTS), default="full")
+    ap.add_argument("--models", default="logistic_regression,random_forest,xgboost")
+    ap.add_argument("--no-landcover", action="store_true")
+    ap.add_argument("--deploy", action="store_true", help="make this the model the app uses")
+    ap.add_argument("--status-only", action="store_true", help="rebuild model_status from saved outputs")
+    args = ap.parse_args()
+    FEATS, SUFFIX, MODEL_NAMES = VARIANTS[args.variant], f"_{args.variant}", args.models.split(",")
+    if args.status_only:
+        write_status(args.variant, args.deploy)
+        return
+    print("variant", args.variant, "features", FEATS, "models", MODEL_NAMES, flush=True)
     rng = np.random.default_rng(SEED)
     inv = gpd.read_file(INTERIM / "regional_inventory.gpkg").reset_index(drop=True)
     folder = FEATURES / "region"
     have_lc = (folder / "landcover.tif").exists()
-    stack, meta = read_stack(folder, FEATS + (["landcover"] if have_lc else []))
+    have_lc = have_lc and not args.no_landcover
+    stack, meta = read_stack(folder, ALL_FEATS + (["landcover"] if have_lc else []))
     print("sampling", flush=True)
     s = sample(inv, stack, meta, rng)
-    s.drop(columns=["pix"]).to_csv(RESULTS / "susceptibility_samples.csv", index=False)
+    s.drop(columns=["pix"]).to_csv(RESULTS / f"susceptibility_samples{SUFFIX}.csv", index=False)
     rows, oof = [], []
     print("spatial block CV", flush=True)
     for grp in list(GROUPS) + ["all"]:
@@ -234,13 +297,13 @@ def main() -> None:
             b = (np.floor(d.x / 5000).astype(int) * 100000 + np.floor(d.y_m / 5000).astype(int)).to_numpy()
             rows += cv(Xl, y, b, "all|block5km|+landcover(LEAKAGE RISK)", None)
     cv_df = pd.DataFrame(rows)
-    cv_df.to_csv(RESULTS / "susceptibility_cv_folds.csv", index=False)
+    cv_df.to_csv(RESULTS / f"susceptibility_cv_folds{SUFFIX}.csv", index=False)
     summ = cv_df.groupby(["experiment", "model"]).agg(["mean", "std"]).drop(columns="fold").round(4)
     summ.columns = [f"{a}_{b}" for a, b in summ.columns]
-    summ.reset_index().to_csv(RESULTS / "susceptibility_cv.csv", index=False)
+    summ.reset_index().to_csv(RESULTS / f"susceptibility_cv{SUFFIX}.csv", index=False)
     oof_df = pd.concat(oof, ignore_index=True)
     cal = calibration_table(oof_df)
-    cal.to_csv(RESULTS / "calibration_oof.csv", index=False)
+    cal.to_csv(RESULTS / f"calibration_oof{SUFFIX}.csv", index=False)
 
     print("transfer between trigger groups", flush=True)
     tr_rows = []
@@ -253,45 +316,25 @@ def main() -> None:
             r = {"train": a, "test": b, "model": mname, **metrics(yb, m.predict_proba(Xb)[:, 1])}
             tr_rows.append(r)
             print(f"    {a} -> {b} {mname:20s} ROC-AUC {r['roc_auc']:.3f} PR-AUC {r['pr_auc']:.3f}", flush=True)
-    pd.DataFrame(tr_rows).round(4).to_csv(RESULTS / "susceptibility_transfer.csv", index=False)
+    pd.DataFrame(tr_rows).round(4).to_csv(RESULTS / f"susceptibility_transfer{SUFFIX}.csv", index=False)
 
     print("final model (XGBoost, all inventories) + TreeSHAP", flush=True)
     X, y = design(stack, s["pix"].to_numpy(), False), s["y"].to_numpy()
     final = models((y == 0).sum() / (y == 1).sum())["xgboost"]
     final.fit(X, y)
     MODELS.mkdir(parents=True, exist_ok=True)
-    final.save_model(MODELS / "xgb_susceptibility.json")
+    final.save_model(MODELS / f"xgb_susceptibility{SUFFIX}.json")
     sub = X.sample(n=min(4000, len(X)), random_state=SEED)
     contrib = final.get_booster().predict(xgb.DMatrix(sub), pred_contribs=True)[:, :-1]
     shap_imp = pd.DataFrame({"feature": X.columns, "mean_abs_shap": np.abs(contrib).mean(0),
                              "mean_shap_when_high": [contrib[sub[c] > sub[c].median(), i].mean()
                                                      for i, c in enumerate(X.columns)]})
     shap_imp = shap_imp.sort_values("mean_abs_shap", ascending=False).round(4)
-    shap_imp.to_csv(RESULTS / "shap_importance.csv", index=False)
+    shap_imp.to_csv(RESULTS / f"shap_importance{SUFFIX}.csv", index=False)
     print(shap_imp.to_string(index=False))
     plots(cv_df, cal, shap_imp)
-    murree = predict_murree(final)
-
-    best = summ.reset_index()
-    pick = best[(best.experiment == "all|block5km") & (best.model == "xgboost")].iloc[0]
-    status = {
-        "model_name": "xgboost-regional-v1",
-        "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "trained_on": "USGS GFDB v4 Kashmir 2005 (Basharat 2014, 2016; Sato 2007) + BGR-GSP Kaghan/Siran inventory",
-        "features": FEATS,
-        "cv": {"scheme": "spatial block CV, 5 km blocks, 5 folds, 1:3 positive:negative sample",
-               "roc_auc": round(float(pick.roc_auc_mean), 3), "pr_auc": round(float(pick.pr_auc_mean), 3),
-               "f1": round(float(pick.f1_mean), 3)},
-        "validated_on_murree": False,
-        "murree_verified_sites_used": 0,
-        "score_meaning": "relative susceptibility score from a 1:3 sample, not a probability of failure",
-        "global_top_factors": shap_imp.head(5)[["feature", "mean_abs_shap"]].to_dict("records"),
-        "murree_score_quantiles": murree,
-        "note": "Experimental, not validated for Murree. Trained on earthquake (2005) and trigger-unknown "
-                "inventories north of Murree; no dated rainfall-triggered inventory was available.",
-    }
-    (RESULTS / "model_status.json").write_text(json.dumps(status, indent=2), encoding="utf-8")
-    print("model_status.json written")
+    predict_murree(final)
+    write_status(args.variant, args.deploy)
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@ type Meta = {
   verified_sites: number;
   verified_needed: number;
   experimental: boolean;
+  demo?: boolean;
   model: { model_name: string; note?: string };
   rule: string;
 };
@@ -121,6 +122,9 @@ export default function RiskMap() {
       <div className="relative h-[60vh] flex-none md:h-auto md:flex-1">
         <MapView basemap={lowBw ? "none" : "streets"} onReady={onReady} />
         <div className="absolute left-2 top-2 flex max-w-xs flex-col gap-2">
+          {meta?.demo && (
+            <div className="rounded bg-fuchsia-700 px-2 py-1 text-sm font-bold text-white">{t("demo")} DATA</div>
+          )}
           {meta?.experimental && (
             <div className="rounded bg-red-700 px-2 py-1 text-xs font-semibold text-white">{t("experimental")}</div>
           )}

@@ -10,7 +10,9 @@ set PYTHONIOENCODING=utf8
 %PY% ml\scripts\prepare_inventories.py || goto :fail
 %PY% ml\scripts\build_murree_inventory.py || goto :fail
 %PY% ml\scripts\s2_change_candidates.py || goto :fail
-%PY% ml\scripts\train_susceptibility.py || goto :fail
+%PY% ml\scripts\train_susceptibility.py --variant full || goto :fail
+%PY% ml\scripts\train_susceptibility.py --variant terrain --models logistic_regression,xgboost --no-landcover --deploy || goto :fail
+%PY% ml\scripts\model_card_tables.py || goto :fail
 %PY% ml\scripts\make_segments.py || goto :fail
 echo Pipeline finished. Restart the API (start.bat) to load the new data.
 exit /b 0

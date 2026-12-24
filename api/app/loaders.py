@@ -12,20 +12,22 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from .models import RoadSegment, Site
+from .models import RoadClosure, RoadSegment, Site
 from .settings import settings
 
 REASON_KEYS = ["slope_p90", "slope_mean", "slope_max", "relief_mean", "twi_mean", "elevation_mean",
-               "dist_river", "dist_fault", "top_factors"]
+               "dist_stream", "dist_river", "dist_fault", "top_factors"]
 
 
 def load_segments(db: Session, path: str | None = None, demo: bool = False) -> int:
+    """Upsert road segments from the pipeline GeoJSON. Segment ids are stable (OSM u-v-key-part), so
+    existing rows are updated in place; stale rows are removed unless a road closure still refers to them."""
     p = Path(path or settings.segments_path)
     if not p.exists():
         return 0
     fc = json.loads(p.read_text(encoding="utf-8"))
-    db.query(RoadSegment).filter(RoadSegment.is_demo == demo).delete()
-    n = 0
+    existing = {s.id: s for s in db.query(RoadSegment).filter(RoadSegment.is_demo == demo)}
+    seen = set()
     for f in fc["features"]:
         pr = f["properties"]
         reasons = {k: pr[k] for k in REASON_KEYS if k in pr and pr[k] is not None}
@@ -34,15 +36,26 @@ def load_segments(db: Session, path: str | None = None, demo: bool = False) -> i
                 reasons["top_factors"] = json.loads(reasons["top_factors"])
             except ValueError:
                 pass
-        db.add(RoadSegment(id=str(pr["id"]), name=pr.get("name") or "", highway=pr.get("highway") or "",
-                           u=str(pr.get("u", "")), v=str(pr.get("v", "")), key=str(pr.get("key", 0)),
-                           length_m=float(pr.get("length_m") or 0), geometry=json.dumps(f["geometry"]),
-                           susceptibility=float(pr.get("susceptibility") or 0),
-                           susc_source=pr.get("susc_source") or "unknown", reasons=reasons,
-                           data_time=pr.get("data_time") or "", is_demo=demo))
-        n += 1
+        sid = str(pr["id"])
+        seen.add(sid)
+        vals = dict(name=pr.get("name") or "", highway=pr.get("highway") or "",
+                    u=str(pr.get("u", "")), v=str(pr.get("v", "")), key=str(pr.get("key", 0)),
+                    length_m=float(pr.get("length_m") or 0), geometry=json.dumps(f["geometry"]),
+                    susceptibility=float(pr.get("susceptibility") or 0),
+                    susc_source=pr.get("susc_source") or "unknown", reasons=reasons,
+                    data_time=pr.get("data_time") or "", is_demo=demo)
+        row = existing.get(sid)
+        if row is None:
+            db.add(RoadSegment(id=sid, **vals))
+        else:
+            for k, v in vals.items():
+                setattr(row, k, v)
+    referenced = {c.segment_id for c in db.query(RoadClosure.segment_id)}
+    for sid, row in existing.items():
+        if sid not in seen and sid not in referenced:
+            db.delete(row)
     db.commit()
-    return n
+    return len(seen)
 
 
 def _origin(sid: str) -> str:

@@ -52,3 +52,13 @@ describe("reason text", () => {
     expect(reasonText("en", reasons[0])).toContain("38");
   });
 });
+
+describe("model factor labels", () => {
+  it("translates known features and keeps unknown names", async () => {
+    const { featureLabel } = await import("../lib/reasons");
+    expect(featureLabel("en", "twi")).toMatch(/wetness/);
+    expect(featureLabel("ur", "slope")).not.toBe("slope");
+    expect(featureLabel("en", "unknown_x")).toBe("unknown_x");
+    expect(reasonText("en", { code: "model_factor", feature: "slope", effect: "raises" })).toMatch(/slope steepness.*raises/);
+  });
+});

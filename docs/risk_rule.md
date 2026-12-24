@@ -37,8 +37,9 @@ What this suggests (for the team to decide, **not** applied automatically):
 - The two monsoon events would have been raised. Both spring events (N04, N08) had little rain in the
   last 3 days but about 89 mm in the last 7 days. A longer **antecedent-rain** term (for example 7-day total)
   may matter in Murree. With 5 events, picking a threshold would be fitting noise, so rule-v1 is unchanged.
-- N01 had almost no rain in the week before the report date. Not every reported slide is rain-triggered,
-  and news dates are approximate.
+- N01 had almost no rain in the 7 days before the report date, although the news report mentions rain. Either the
+  failure came later after the late-March/early-April rain (N08's 14-day total is 208 mm), or the date or rain
+  attribution in the report is loose. News dates are approximate.
 - CHIRPS daily values are disaggregated from pentads, so 1–3-day totals are rough.
 
 ## How to change it
