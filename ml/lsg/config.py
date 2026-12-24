@@ -15,7 +15,7 @@ MODELS = ROOT / "models"
 STUDY_BBOX = (73.20, 33.75, 73.65, 34.15)
 # Wider training region: Hazara / AJK / Kaghan. The 2005 Kashmir earthquake slides
 # and the BGR Kaghan-Siran inventory lie in its northern half.
-REGION_BBOX = (72.80, 33.55, 74.20, 35.00)
+REGION_BBOX = (73.15, 33.70, 74.05, 34.80)  # training region: Kashmir-2005 + Kaghan inventories + Murree
 # Metric CRS for the area (UTM 43N)
 UTM = "EPSG:32643"
 

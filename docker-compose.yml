@@ -1,0 +1,36 @@
+# One-command stack: PostGIS + FastAPI + Next.js
+#   copy .env.example .env   (edit secrets)  then:  docker compose up --build
+# Open http://localhost:3000
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: landslideguard
+      POSTGRES_USER: lsg
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lsg -d landslideguard"]
+      interval: 5s
+      retries: 20
+  api:
+    build: { context: ., dockerfile: api/Dockerfile }
+    env_file: .env
+    environment:
+      LSG_DATABASE_URL: postgresql+psycopg2://lsg:${POSTGRES_PASSWORD}@db:5432/landslideguard
+      LSG_CORS_ORIGINS: http://localhost:3000
+    volumes:
+      - ./data:/srv/data:ro
+      - ./results:/srv/results:ro
+      - uploads:/srv/api/uploads
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:8020:8020"]
+  web:
+    build: { context: ., dockerfile: web/Dockerfile }
+    environment:
+      API_URL: http://api:8020
+    depends_on: [api]
+    ports: ["3000:3000"]
+volumes:
+  dbdata:
+  uploads:

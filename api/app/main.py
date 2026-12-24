@@ -6,6 +6,7 @@ Run (Windows, from the project folder):
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -22,7 +23,13 @@ from .settings import settings
 
 
 def init_data(load_graph: bool = True) -> None:
+    if settings.secret_key == "dev-only-change-me" and not settings.database_url.startswith("sqlite"):
+        raise RuntimeError("LSG_SECRET_KEY is still the development default: set a long random value in .env")
     Base.metadata.create_all(engine)
+    if engine.dialect.name == "postgresql":
+        sql = (Path(__file__).resolve().parents[2] / "db" / "postgis_geom.sql").read_text(encoding="utf-8")
+        with engine.begin() as conn:
+            conn.exec_driver_sql(sql)
     with SessionLocal() as db:
         if settings.admin_email and settings.admin_password and not db.query(User).filter(User.role == "admin").first():
             db.add(User(email=settings.admin_email.lower(), name="Admin", role="admin",

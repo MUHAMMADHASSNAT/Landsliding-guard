@@ -104,7 +104,7 @@ def main() -> None:
     for name in ("relief", "twi", "elevation"):
         if (F / f"{name}.tif").exists():
             seg[f"{name}_mean"] = corridor_stats(geoms, F / f"{name}.tif", ("mean",))["mean"]
-    for name in ("dist_river", "dist_fault"):
+    for name in ("dist_stream", "dist_river", "dist_fault"):
         if (F / f"{name}.tif").exists():
             seg[name] = corridor_stats(geoms, F / f"{name}.tif", ("mean",), width=15)["mean"]
     model_raster, status_path = F / "susceptibility.tif", RESULTS / "model_status.json"

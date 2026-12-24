@@ -1,0 +1,20 @@
+# API runtime (versions tested on Windows, Python 3.12, 2026-12-24)
+fastapi==0.168.4
+uvicorn==0.58.0
+SQLAlchemy==2.1.10
+psycopg2-binary==2.9.13
+pydantic==2.14.4
+pydantic-settings==2.16.4
+email-validator==2.4.0
+PyJWT==2.15.1
+bcrypt==5.1.0
+pillow==13.0.0
+python-multipart==0.0.37
+httpx==0.29.0
+networkx==3.7
+numpy==2.5.5
+shapely==2.2.0
+osmnx==2.2.0
+geopandas==1.2.1
+# optional: web push alerts
+# pywebpush

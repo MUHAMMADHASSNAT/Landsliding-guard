@@ -2,8 +2,8 @@
 
 PostgreSQL + PostGIS (Docker) is the deployment target. On a PC without Docker the
 same models run on SQLite. Geometry is stored as GeoJSON text in both; on PostGIS,
-db/init/02_postgis_geom.sql adds geometry columns + GIST indexes kept in sync by
-triggers, so spatial SQL is available there.
+the API applies db/postgis_geom.sql at startup (after the tables exist): geometry
+columns + GIST indexes kept in sync by triggers, so spatial SQL is available there.
 """
 from __future__ import annotations
 

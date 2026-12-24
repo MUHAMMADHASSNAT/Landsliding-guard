@@ -1,0 +1,6 @@
+rid,place,report_date,date_accuracy,days_available,rain_1d_mm,rain_3d_mm,rain_7d_mm,rain_14d_mm,rule_bump_from_3day_total
+N01,Dariyagali Road,2026-04-12,day (report date; slide on or before),13,0.0,0.0,2.0,,0
+N03,"Salgran, Murree GT Road",2025-07-17,day (report date),14,50.3,145.2,167.1,332.8,2
+N04,"Aliot, Murree-Kohala Road",2024-04-30,week (clearance began night of 30 Apr),13,3.5,47.3,88.6,,0
+N07,"Jhika Gali, Murree",2026-07-22,week (relief began 22 Jul 2026),14,28.6,94.3,155.2,218.6,1
+N08,"Jhika Gali, Murree (one of several high-risk zones)",2026-04-09,month (rain 1-9 Apr 2026),14,0.2,1.9,89.0,208.0,0

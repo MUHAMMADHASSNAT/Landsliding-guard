@@ -1,0 +1,41 @@
+{
+  "tag": "smoke",
+  "device": "cpu",
+  "pairs": 160,
+  "split": {
+    "train": 112,
+    "val": 24,
+    "test": 24,
+    "method": "chunks of 50 consecutive ids"
+  },
+  "epochs": 2,
+  "best_epoch": 2,
+  "threshold_from_val": 0.75,
+  "val": {
+    "iou": 0.2245621140022274,
+    "precision": 0.24902694610778442,
+    "recall": 0.6956612650287507,
+    "f1": 0.3667631252583712
+  },
+  "test_heldout": {
+    "iou": 0.17444124619031492,
+    "precision": 0.18618415107978675,
+    "recall": 0.7344501871324185,
+    "f1": 0.297062533789872
+  },
+  "murree": "not evaluated: no human-verified Murree landslide masks yet",
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 1.7543886942522866,
+      "val_f1": 0.3306730140950247,
+      "val_thr": 0.8
+    },
+    {
+      "epoch": 2,
+      "loss": 1.5008314762796675,
+      "val_f1": 0.3667631252583712,
+      "val_thr": 0.75
+    }
+  ]
+}

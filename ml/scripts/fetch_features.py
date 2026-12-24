@@ -81,17 +81,22 @@ def osm() -> None:
                 print(f"  overpass mirror failed: {m}: {type(e).__name__}", flush=True)
         raise RuntimeError(f"all Overpass mirrors failed: {last}")
 
-    if not (out / "region_waterways.gpkg").exists():
-        w = fetch({"waterway": ["river", "stream"]})
-        w = w[w.geom_type.isin(["LineString", "MultiLineString"])][["waterway", "name", "geometry"]].reset_index(drop=True)
-        _str_cols(w).to_file(out / "region_waterways.gpkg", driver="GPKG")
-        print("  waterways:", len(w), flush=True)
-    if not (out / "region_roads.gpkg").exists():
-        r = fetch({"highway": ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified",
-                               "residential", "track"]})
-        r = r[r.geom_type.isin(["LineString", "MultiLineString"])][["highway", "geometry"]].reset_index(drop=True)
-        _str_cols(r).to_file(out / "region_roads.gpkg", driver="GPKG")
-        print("  region roads:", len(r), flush=True)
+    # Optional extras (the models use DEM-derived streams instead). Overpass is often
+    # overloaded for a region this size; a failure here is reported, not fatal.
+    try:
+        if not (out / "region_waterways.gpkg").exists():
+            w = fetch({"waterway": ["river", "stream"]})
+            w = w[w.geom_type.isin(["LineString", "MultiLineString"])][["waterway", "name", "geometry"]].reset_index(drop=True)
+            _str_cols(w).to_file(out / "region_waterways.gpkg", driver="GPKG")
+            print("  waterways:", len(w), flush=True)
+        if not (out / "region_roads.gpkg").exists():
+            # main roads only: a query with residential/track over the whole region never finished
+            r = fetch({"highway": ["motorway", "trunk", "primary", "secondary", "tertiary"]})
+            r = r[r.geom_type.isin(["LineString", "MultiLineString"])][["highway", "geometry"]].reset_index(drop=True)
+            _str_cols(r).to_file(out / "region_roads.gpkg", driver="GPKG")
+            print("  region roads:", len(r), flush=True)
+    except RuntimeError as e:
+        print(f"  optional region OSM layers not downloaded: {e}", flush=True)
 
 
 def faults() -> None:

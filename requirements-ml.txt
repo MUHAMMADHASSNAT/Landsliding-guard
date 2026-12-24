@@ -1,0 +1,18 @@
+# Data pipeline + models (on top of api/requirements.txt). torch: install the CPU wheel
+# from https://pytorch.org (pip install torch --index-url https://download.pytorch.org/whl/cpu)
+rasterio
+geopandas
+pyogrio
+osmnx
+pysheds
+scipy
+scikit-learn
+xgboost
+pandas
+matplotlib
+h5py
+pystac-client
+planetary-computer
+requests
+websockets
+pytest

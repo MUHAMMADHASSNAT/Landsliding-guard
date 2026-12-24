@@ -49,6 +49,45 @@ def distance_to(layer: Path, meta: dict, folder: Path, name: str) -> None:
     terrain.write(name, d.astype("float32"), meta, folder)
 
 
+def soil(meta: dict, folder: Path) -> None:
+    """SoilGrids 2.0 topsoil (0-5 cm) clay and sand, g/kg -> %, bilinear to the 30 m grid.
+
+    Native resolution is ~250 m, so these vary smoothly; ISRIC, CC BY 4.0, Poggio et al. 2021.
+    """
+    for v in ("clay", "sand"):
+        f = RAW / "soilgrids" / f"{v}_0-5cm_mean.tif"
+        if not f.exists():
+            print(f"  {f.name} missing - {v} skipped")
+            continue
+        out = np.full((meta["height"], meta["width"]), np.nan, dtype="float32")
+        with rasterio.open(f) as src:
+            a = src.read(1).astype("float32")
+            a[a <= 0] = np.nan
+            reproject(a / 10.0, out, src_transform=src.transform, src_crs=src.crs, src_nodata=np.nan,
+                      dst_transform=meta["transform"], dst_crs=UTM, dst_nodata=np.nan, resampling=Resampling.bilinear)
+        terrain.write(v, out, meta, folder)
+
+
+STREAM_AREA_M2 = 1_000_000  # a cell is "stream" when >= 1 km2 drains through it
+
+
+def dist_stream(meta: dict, folder: Path) -> None:
+    """Distance to a DEM-derived stream network.
+
+    Flow accumulation is recovered from the saved rasters: twi = ln((acc+1)*RES / tan(slope)),
+    using the same 0.5 deg slope floor as terrain.twi. Consistent everywhere, unlike OSM
+    stream mapping. Catchments cut by the bbox edge are truncated (edge effect, documented).
+    """
+    with rasterio.open(folder / "twi.tif") as a, rasterio.open(folder / "slope.tif") as b:
+        t, sl = a.read(1).astype("float64"), b.read(1).astype("float64")
+    acc_cells = np.exp(t) * np.tan(np.radians(np.maximum(sl, 0.5))) / terrain.RES - 1
+    stream = np.nan_to_num(acc_cells, nan=0) * terrain.RES ** 2 >= STREAM_AREA_M2
+    d = ndimage.distance_transform_edt(~stream) * terrain.RES
+    d[np.isnan(t)] = np.nan
+    terrain.write("dist_stream", d.astype("float32"), meta, folder)
+    print(f"  streams: {stream.mean() * 100:.2f}% of cells", flush=True)
+
+
 def build(which: str, only_extra: bool = False) -> None:
     bbox = STUDY_BBOX if which == "murree" else REGION_BBOX
     folder = FEATURES / which
@@ -62,6 +101,8 @@ def build(which: str, only_extra: bool = False) -> None:
     print(f"[{which}] landcover", flush=True)
     landcover(meta, folder)
     print(f"[{which}] distances", flush=True)
+    dist_stream(meta, folder)
+    soil(meta, folder)
     osm = RAW / "osm"
     distance_to(osm / "region_waterways.gpkg", meta, folder, "dist_river")
     distance_to(osm / "region_roads.gpkg", meta, folder, "dist_road")
