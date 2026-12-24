@@ -97,6 +97,7 @@ class RainService:
         self.cells: list[RainCell] = []
         self.fetched_at: datetime | None = None
         self.error: str | None = None
+        self.simulated = False          # True after set_cells(): never recorded in the history
         self.lock = threading.Lock()
         self._t = 0.0
 
@@ -119,6 +120,7 @@ class RainService:
                 self.cells = parse_open_meteo(r.json(), pts, rule, datetime.now(timezone.utc))
                 self.fetched_at = datetime.now(timezone.utc)
                 self.error = None
+                self.simulated = False
                 self._t = time.time()
             except Exception as e:  # noqa: BLE001
                 self.error = f"rain fetch failed: {type(e).__name__}: {e}"
@@ -128,6 +130,7 @@ class RainService:
         self.cells = cells
         self.fetched_at = datetime.now(timezone.utc)
         self.error = None
+        self.simulated = True
 
     def at(self, lat: float, lon: float) -> RainCell | None:
         if not self.cells:

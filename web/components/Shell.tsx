@@ -8,11 +8,13 @@ import type { Key } from "@/lib/i18n";
 
 const LINKS: { href: string; key: Key; roles?: string[] }[] = [
   { href: "/", key: "nav_map" },
+  { href: "/today", key: "nav_today" },
   { href: "/route", key: "nav_route" },
   { href: "/report", key: "nav_report" },
   { href: "/alerts", key: "nav_alerts" },
   { href: "/label", key: "nav_label", roles: ["labeller", "admin"] },
   { href: "/admin", key: "nav_admin", roles: ["admin"] },
+  { href: "/dashboard", key: "nav_dashboard" },
   { href: "/about", key: "nav_about" },
 ];
 
@@ -20,6 +22,19 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang, lowBw, setLowBw, user } = usePrefs();
   const path = usePathname();
   const [tempDb, setTempDb] = useState(false);
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    // offline support (service worker) and an offline notice
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    const upd = () => setOffline(!navigator.onLine);
+    upd();
+    window.addEventListener("online", upd);
+    window.addEventListener("offline", upd);
+    return () => {
+      window.removeEventListener("online", upd);
+      window.removeEventListener("offline", upd);
+    };
+  }, []);
   useEffect(() => {
     fetch("/api/status")
       .then((r) => (r.ok ? r.json() : null))
@@ -31,6 +46,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <div role="note" className="bg-amber-100 px-3 py-1 text-center text-xs text-amber-900 border-b border-amber-300">
         {t("disclaimer")}
       </div>
+      {offline && (
+        <div role="alert" className="border-b border-slate-400 bg-slate-800 px-3 py-1 text-center text-xs font-semibold text-white">
+          {t("offline_banner")}
+        </div>
+      )}
       {tempDb && (
         <div role="alert" className="border-b border-red-300 bg-red-100 px-3 py-1 text-center text-xs font-semibold text-red-900">
           {t("temp_db")}

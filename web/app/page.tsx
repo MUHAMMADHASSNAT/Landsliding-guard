@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Legend from "@/components/Legend";
 import { addSegmentLayers } from "@/components/segLayers";
 import MapView from "@/components/MapView";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { LEVEL_COLOR } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { reasonText, type Reason } from "@/lib/reasons";
@@ -34,6 +34,7 @@ type SegProps = {
   data_time?: string;
   confidence?: string;
 };
+type PubReport = { id: number; lat: number; lon: number; description: string; created_at: string; photo: string | null; confirmations: number };
 type FC = { type: "FeatureCollection"; features: { properties: SegProps; geometry: unknown }[]; meta: Meta };
 
 export default function RiskMap() {
@@ -41,6 +42,9 @@ export default function RiskMap() {
   const mapRef = useRef<MlMap | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [sel, setSel] = useState<SegProps | null>(null);
+  const [rep, setRep] = useState<PubReport | null>(null);
+  const [repMsg, setRepMsg] = useState<string | null>(null);
+  const reportsRef = useRef<PubReport[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const lowRef = useRef(lowBw);
   lowRef.current = lowBw;
@@ -79,18 +83,31 @@ export default function RiskMap() {
       } catch (e) {
         setErr(String(e));
       }
-      api<{ id: number; lat: number; lon: number; description: string }[]>("/api/reports/public")
-        .then((rs) =>
+      api<PubReport[]>("/api/reports/public")
+        .then((rs) => {
+          reportsRef.current = rs;
           (m.getSource("reports") as GeoJSONSource).setData({
             type: "FeatureCollection",
             features: rs.map((r) => ({ type: "Feature", properties: { id: r.id, description: r.description },
               geometry: { type: "Point", coordinates: [r.lon, r.lat] } })),
-          }))
+          });
+        })
         .catch(() => undefined);
+      m.on("click", "reports", (e) => {
+        const id = (e.features?.[0]?.properties as { id?: number } | undefined)?.id;
+        const r = reportsRef.current.find((x) => x.id === id);
+        if (r) {
+          setRep(r);
+          setRepMsg(null);
+          setSel(null);
+        }
+      });
       m.on("moveend", loadDetail);
       const click = async (e: MapMouseEvent) => {
+        if (m.queryRenderedFeatures(e.point, { layers: ["reports"] }).length) return;
         const f = m.queryRenderedFeatures(e.point, { layers: ["detail-line", "lite-line"] })[0];
         if (!f) return;
+        setRep(null);
         const id = (f.properties as SegProps).id;
         const d = 0.004;
         const bbox = [e.lngLat.lng - d, e.lngLat.lat - d, e.lngLat.lng + d, e.lngLat.lat + d].map((x) => x.toFixed(4)).join(",");
@@ -103,7 +120,7 @@ export default function RiskMap() {
       };
       m.on("click", "lite-line", click);
       m.on("click", "detail-line", click);
-      for (const l of ["lite-line", "detail-line"]) {
+      for (const l of ["lite-line", "detail-line", "reports"]) {
         m.on("mouseenter", l, () => (m.getCanvas().style.cursor = "pointer"));
         m.on("mouseleave", l, () => (m.getCanvas().style.cursor = ""));
       }
@@ -145,7 +162,32 @@ export default function RiskMap() {
             </div>
           </div>
         )}
-        {!sel && <p className="text-slate-500">{t("click_road")}</p>}
+        {rep && (
+          <div className="card space-y-2">
+            <div className="font-semibold">{t("pub_report_title")}</div>
+            <div className="text-xs text-slate-600">{fmt(rep.created_at)} (PKT)</div>
+            <p className="text-sm">{rep.description}</p>
+            {rep.photo && <img src={rep.photo} alt="" className="max-h-48 rounded" loading="lazy" />}
+            <div className="text-xs">{t("confirmations", { n: rep.confirmations })}</div>
+            <button
+              className="btn"
+              onClick={async () => {
+                try {
+                  const r = await api<{ confirmations: number }>(`/api/reports/${rep.id}/confirm`, { method: "POST" });
+                  setRep({ ...rep, confirmations: r.confirmations });
+                  reportsRef.current = reportsRef.current.map((x) => (x.id === rep.id ? { ...x, confirmations: r.confirmations } : x));
+                  setRepMsg(t("report_confirmed"));
+                } catch (e) {
+                  setRepMsg(e instanceof ApiError && e.status === 401 ? t("login_to_confirm") : String((e as Error).message));
+                }
+              }}
+            >
+              {t("report_confirm")}
+            </button>
+            {repMsg && <div className="text-xs text-slate-700">{repMsg}</div>}
+          </div>
+        )}
+        {!sel && !rep && <p className="text-slate-500">{t("click_road")}</p>}
         {sel && (
           <div className="card space-y-2">
             <div className="flex items-center justify-between">

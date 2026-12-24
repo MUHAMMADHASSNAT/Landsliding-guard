@@ -18,7 +18,7 @@ from . import state
 from .db import Base, SessionLocal, engine
 from .loaders import load_demo, load_inventory, load_segments
 from .models import RoadSegment, User
-from .routers import admin, auth, map as map_router, reports, sites
+from .routers import admin, auth, insights, map as map_router, reports, sites
 from .routing import router as road_router
 from .security import hash_password
 from .settings import settings
@@ -101,7 +101,7 @@ async def security_headers(request: Request, call_next):
     return resp
 
 
-for r in (auth.router, map_router.router, sites.router, reports.router, admin.router):
+for r in (auth.router, map_router.router, sites.router, reports.router, admin.router, insights.router):
     app.include_router(r)
 
 

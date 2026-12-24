@@ -8,18 +8,19 @@ from typing import Literal
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..models import Report, Subscription, User
+from ..models import Report, ReportConfirm, Subscription, User
 from ..security import audit, current_user_optional, limiter
 from ..uploads import photo_bytes, save_photo
 
 router = APIRouter(prefix="/api", tags=["citizen"])
 
 
-def report_public(r: Report) -> dict:
-    return {"id": r.id, "lat": r.lat, "lon": r.lon, "description": r.description, "status": r.status,
+def report_public(r: Report, confirmations: int = 0) -> dict:
+    return {"id": r.id, "confirmations": confirmations, "lat": r.lat, "lon": r.lon, "description": r.description, "status": r.status,
             "photo": f"/api/photos/{r.photo}" if r.photo and r.status == "verified" else None,
             "created_at": r.created_at.isoformat()}
 
@@ -44,8 +45,11 @@ async def create_report(request: Request, lat: float = Form(..., ge=33.6, le=34.
 @router.get("/reports/public")
 def public_reports(db: Session = Depends(get_db)):
     """Only admin-verified reports are public."""
-    return [report_public(r) for r in db.query(Report).filter(Report.status == "verified")
-            .order_by(Report.created_at.desc()).limit(200)]
+    rows = db.query(Report).filter(Report.status == "verified").order_by(Report.created_at.desc()).limit(200).all()
+    counts = dict(db.query(ReportConfirm.report_id, func.count(ReportConfirm.id))
+                  .filter(ReportConfirm.report_id.in_([r.id for r in rows] or [-1]))
+                  .group_by(ReportConfirm.report_id).all())
+    return [report_public(r, counts.get(r.id, 0)) for r in rows]
 
 
 @router.get("/photos/{name}")

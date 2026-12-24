@@ -1,0 +1,54 @@
+{
+ "source": "OpenStreetMap Nominatim search (ODbL, (c) OpenStreetMap contributors), queried 2026-12-24, bounded to the study area",
+ "note": "Place centre points (town/village nodes), used only as route start/end suggestions; not landslide locations. Only results of class place:* (town/village) are kept; Bhurban (matched a guest house), Patriata and Ayubia (matched peaks) and Tret (outside the study area) were dropped.",
+ "places": [
+  {
+   "name": "Murree",
+   "lat": 33.90568,
+   "lon": 73.39267,
+   "osm": "node/117488463",
+   "osm_class": "place:town",
+   "display_name": "مری, تحصیل مری, ضلع مری, راولپنڈی ڈویژن, پنجاب, پاکستان"
+  },
+  {
+   "name": "Nathia Gali",
+   "lat": 34.06831,
+   "lon": 73.39273,
+   "osm": "node/366079598",
+   "osm_class": "place:town",
+   "display_name": "نتھیا گلی‎, تحصیل ایبٹ آباد, ضلع ایبٹ آباد, ہزارہ ڈویژن, خیبر پختونخوا, پاکستان"
+  },
+  {
+   "name": "Kohala",
+   "lat": 34.09168,
+   "lon": 73.50454,
+   "osm": "node/2464986222",
+   "osm_class": "place:village",
+   "display_name": "Kohala, تحصیل دھیر کوٹ, ضلع باغ, پونچھ ڈویژن, آزاد کشمیر, پاکستان"
+  },
+  {
+   "name": "Ghora Gali",
+   "lat": 33.88229,
+   "lon": 73.36097,
+   "osm": "node/2468693519",
+   "osm_class": "place:village",
+   "display_name": "گھوڑا گلی, تحصیل مری, ضلع مری, راولپنڈی ڈویژن, پنجاب, پاکستان"
+  },
+  {
+   "name": "Changla Gali",
+   "lat": 33.9951,
+   "lon": 73.37505,
+   "osm": "node/2468686718",
+   "osm_class": "place:village",
+   "display_name": "Changla Gali, تحصیل ایبٹ آباد, ضلع ایبٹ آباد, ہزارہ ڈویژن, خیبر پختونخوا, پاکستان"
+  },
+  {
+   "name": "Lower Topa",
+   "lat": 33.8976,
+   "lon": 73.43173,
+   "osm": "node/2466324565",
+   "osm_class": "place:village",
+   "display_name": "لوئر ٹوپہ, تحصیل مری, ضلع مری, راولپنڈی ڈویژن, پنجاب, پاکستان"
+  }
+ ]
+}

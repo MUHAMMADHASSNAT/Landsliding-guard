@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     admin_password: str = ""
     demo_mode: bool = False                        # load data/demo/* (always badged DEMO)
     verified_sites_needed: int = 30                # below this the map says "Experimental"
+    snapshot_hours: int = 3                        # history: at most one automatic snapshot per N hours
+    places_path: str = str(ROOT / "config" / "places.json")
     ephemeral_db: bool = False                     # set automatically: temporary /tmp database
 
 

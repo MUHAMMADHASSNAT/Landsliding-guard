@@ -99,6 +99,21 @@ https://vercel.com/muhammad-hasnats-projects-c1c075d8/~/integrations/accept-term
 Phir mujhe batayein; baqi steps (database banana, segments daalna, redeploy) main kar dunga (docs/DEPLOY.md mein bhi likhe hain).
 Admin ka password `.env.deploy` file mein hai (git mein nahi).
 
+## Naye features (2026-12-24, shaam)
+
+- **Aaj ka safar (`/today`):** Murree mein barish (pichle 3 din, agle 2 din, sab se tez ghanta), har level mein sarak ke km,
+  sab se zyada laal hisse wali sarkein, aur 5 aam safar (Murree → Nathia Gali, Kohala, Ghora Gali, Changla Gali, Lower Topa)
+  ek click mein check. Jagahon ke points OpenStreetMap Nominatim se (`config/places.json`, sirf town/village).
+- **History dashboard (`/history`):** har 3 ghante (aur Vercel cron se rozana 8 baje PKT) High+Very high sarak ke km aur
+  barish save hoti hai. Line charts + table. Jab barish ka data na ho ya nakli (simulated) ho to point save nahi hota.
+- **Report confirm:** map par public report par click → "Main ne bhi dekha" (sirf login users, apni report nahi, ek dafa).
+- **Offline (PWA):** app phone par install ho sakti hai; pages, map data aur dekhe hue tiles save hote hain; offline par
+  banner aata hai. Tiles bulk download nahi hote (OSM ki policy).
+- 5 naye API tests (`tests/test_insights.py`), kul 41 pytest + 6 vitest pass.
+
+**Baqi (aap ka kaam ya account chahiye):** Murree sites ki labelling (sirf insaan), U-Net GPU training (Colab), NASA Earthdata
+account (GPM barish), Telegram bot token (alerts). Sentinel-1 aur NDMA reports par abhi kaam nahi hua.
+
 ---
 
 ## Aakhri table: Feature | Working / Partial / Not done | Evidence
@@ -127,4 +142,5 @@ Admin ka password `.env.deploy` file mein hai (git mein nahi).
 | One-command start (Windows) | Partial | `start.bat` likha; andar wali commands test huin, .bat poora nahi chalaya |
 | Docs: README, DEPLOY, ARCHITECTURE/DB, MODEL_CARD, REPORT_OUTLINE, VIVA_DEMO | Working | `docs/`, root files |
 | Online deployment (Vercel + Neon) | Working | Live URL, Neon Postgres database (permanent), screenshots/curl checks |
-| Tests | Working | 36 pytest + 6 vitest pass, `npm run build` theek |
+| Aaj ka safar, history dashboard, report confirm, offline PWA | Working | Local screenshots, `test_insights.py`, service worker cache check |
+| Tests | Working | 41 pytest + 6 vitest pass, `npm run build` theek |

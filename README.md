@@ -10,6 +10,10 @@ with a lower-risk route.
 **Live demo:** https://landslideguard-murree.vercel.app (free Vercel hosting; the database there is still
 temporary, see [docs/DEPLOY.md](docs/DEPLOY.md)).
 
+Pages: risk map, **Today** (rain at Murree, road km per level, common trips), route comparison, citizen reports
+(with "I saw this too" confirmations), alerts, **History** (risk over time), labelling and admin. Installable and
+usable offline with the last saved data.
+
 Everything uses free, public data and free software. Where data is missing, the app says so. See [DATA.md](DATA.md).
 
 ## What is inside

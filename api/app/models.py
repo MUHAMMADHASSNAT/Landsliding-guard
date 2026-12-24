@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, LargeBinary, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -152,3 +152,29 @@ class AuditLog(Base):
     detail: Mapped[dict] = mapped_column(JSON, default=dict)
     ip: Mapped[str] = mapped_column(String(64), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
+class ReportConfirm(Base):
+    """A logged-in user saying "I saw this too" about a public (admin-verified) report."""
+    __tablename__ = "report_confirms"
+    __table_args__ = (UniqueConstraint("report_id", "user_id", name="uq_report_confirm"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    report_id: Mapped[int] = mapped_column(ForeignKey("reports.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class RiskSnapshot(Base):
+    """Road length (km) in each dynamic level at one moment, for the history dashboard."""
+    __tablename__ = "risk_snapshots"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    taken_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    km_green: Mapped[float] = mapped_column(Float)
+    km_yellow: Mapped[float] = mapped_column(Float)
+    km_orange: Mapped[float] = mapped_column(Float)
+    km_red: Mapped[float] = mapped_column(Float)
+    closed_segments: Mapped[int] = mapped_column(default=0)
+    rain_max_total_mm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    rain_ok: Mapped[bool] = mapped_column(Boolean, default=False)   # False: rain data missing -> levels are static only
+    rule: Mapped[str] = mapped_column(String(40), default="")
+    trigger: Mapped[str] = mapped_column(String(20), default="auto")  # auto / cron / admin
