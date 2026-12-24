@@ -24,3 +24,8 @@ results/*
 **/__pycache__/
 .env
 .env.*
+node_modules/
+package.json
+package-lock.json
+neon.ts
+.claude/

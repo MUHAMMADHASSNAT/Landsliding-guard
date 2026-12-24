@@ -69,20 +69,23 @@ What makes the API fit a serverless function (2 GB RAM, 300 s, 4.5 MB request bo
 - **Photos are stored in the database** (`photos` table), not on disk. `LSG_MAX_UPLOAD_MB=4`.
 - The rate limiter is in memory, **per instance**: on serverless it is weaker than on one VM.
 
-### Database: TEMPORARY until Neon is connected
-With no `DATABASE_URL`, the API copies `data/deploy/seed.sqlite` (road segments only, no users or test data)
-to `/tmp`. **Accounts, reports and admin changes are lost when an instance stops, and different instances
-do not share them.** The site shows a red banner saying this (`/api/status` → `temporary_database: true`).
+### Database: Neon Postgres (free), connected 2026-12-24
+Neon project `little-dew-13923055` (org `org-falling-brook-17432829`, AWS US East 2 Ohio, branch `production`),
+linked with `neon init --agent claude-code`. Its connection strings are in the local, git-ignored `.env.local`.
+The pooled `DATABASE_URL` is set on the `landslideguard-api` project; the API normalises `postgres://` URLs itself.
+Segments were seeded once from the PC (`scripts/build_deploy_data.py --database-url <DATABASE_URL_UNPOOLED>`,
+54,639 rows in 62 s), which also rewrote the snapshot to match Neon.
 
-To make it permanent (free Neon Postgres, which supports PostGIS):
-1. Accept the Neon Marketplace terms (this needs the account owner, in the browser):
-   https://vercel.com/muhammad-hasnats-projects-c1c075d8/~/integrations/accept-terms/neon?source=cli
-2. From the repo root: `vercel install neon --name landslideguard-db --meta region=iad1 --no-claim`.
-   This adds `DATABASE_URL` to the `landslideguard-api` project. The API normalises `postgres://` URLs itself.
-3. Seed the segments once from your PC: `vercel env pull .env.neon --environment production`, then
-   `.venv\Scripts\python scripts\build_deploy_data.py --database-url "<DATABASE_URL from .env.neon>"`.
-   This also rewrites the snapshot so it matches Neon.
-4. Redeploy the API: `vercel deploy --prod` (repo root). The red banner disappears.
+Startup on PostgreSQL holds a transaction-level advisory lock while it creates tables, the admin and seed
+data, because several serverless instances can start at the same moment (this crashed the first Neon deploy).
+
+Without any `DATABASE_URL` the API falls back to a copy of `data/deploy/seed.sqlite` in `/tmp`, which is
+**temporary**, and the site shows a red banner.
+
+### Git deployments
+Both Vercel projects are connected to the GitHub repo, so every push to `main` redeploys them. The web project
+must have **Root Directory = `web`** (set 2026-12-24; before that, a push built the Python API into the web
+project and the site returned 500).
 
 ### Environment variables (API project, production)
 `LSG_SECRET_KEY` (random, 48 bytes), `LSG_ADMIN_EMAIL`, `LSG_ADMIN_PASSWORD` (random; kept only in the

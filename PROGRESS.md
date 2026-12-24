@@ -91,7 +91,10 @@ Aakhri update: 2026-12-24. Project ab **C:\Users\Hasnat\Projects\landslideguard-
   Is liye abhi API `/tmp` mein SQLite istemal karti hai: accounts, reports aur admin tabdeeliyan restart par mit jaati hain.
   Site par laal banner yahi batata hai.
 
-**Aap ko kya karna hai:** yeh link kholein aur Neon ki terms accept karein:
+**Update:** Neon database jud gaya (project `little-dew-13923055`, Ohio). Ab accounts aur reports mehfooz rehte hain.
+Web project ka Root Directory `web` set kiya (GitHub push ke baad galat build ho raha tha).
+
+~~Aap ko kya karna hai:~~ (ho gaya) yeh link kholein aur Neon ki terms accept karein:
 https://vercel.com/muhammad-hasnats-projects-c1c075d8/~/integrations/accept-terms/neon?source=cli
 Phir mujhe batayein; baqi steps (database banana, segments daalna, redeploy) main kar dunga (docs/DEPLOY.md mein bhi likhe hain).
 Admin ka password `.env.deploy` file mein hai (git mein nahi).
@@ -123,5 +126,5 @@ Admin ka password `.env.deploy` file mein hai (git mein nahi).
 | PostgreSQL/PostGIS + Docker Compose | Partial | Files likhi hain; Docker PC par nahi tha, is liye chalaya nahi |
 | One-command start (Windows) | Partial | `start.bat` likha; andar wali commands test huin, .bat poora nahi chalaya |
 | Docs: README, DEPLOY, ARCHITECTURE/DB, MODEL_CARD, REPORT_OUTLINE, VIVA_DEMO | Working | `docs/`, root files |
-| Online deployment (Vercel) | Partial | Live URL kaam karta hai (screenshots); database temporary jab tak Neon terms accept na hon |
+| Online deployment (Vercel + Neon) | Working | Live URL, Neon Postgres database (permanent), screenshots/curl checks |
 | Tests | Working | 36 pytest + 6 vitest pass, `npm run build` theek |
